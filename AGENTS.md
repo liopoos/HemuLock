@@ -197,7 +197,7 @@ DefaultsManager.shared.save(...)  // ❌ Bypasses observation
 
 1. **Typo Preserved**: `Event.screenSeeep` (typo in "sleep") is preserved for backward compatibility. Do not "fix" this.
 2. **Notification Centers**: System lock/unlock use `DistributedNotificationCenter.default`; app boot uses `NotificationCenter.default` and the remaining events use `NSWorkspace.shared.notificationCenter`.
-3. **Script Path**: Scripts must be at `~/Library/Application Scripts/com.cyberstack.HemuLock/script` (a **file**, not a directory). `ScriptManager.run(_:)` executes it via `/bin/bash`, so the file does not need executable permissions; missing files are logged and skipped.
+3. **Script Path**: In `~/Library/Application Scripts/com.cyberstack.HemuLock/`, `ScriptManager.run(_:)` prefers `script.sh` and falls back to `script` only when `script.sh` is missing. It runs one file via `/bin/bash` without requiring executable permissions. If both files are missing, the dispatcher logs the failure.
 4. **History**: Menu shows 12 records. Settings query individual calendar days.
 5. **Login item**: Query `SMAppService.mainApp.status`. Never restore system authorization from an imported preference.
 6. **Credentials**: Only encode service credentials for local owner-only storage and explicitly confirmed exports. Keep them out of ordinary settings and logs.

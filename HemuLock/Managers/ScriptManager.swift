@@ -20,8 +20,11 @@ final class ScriptManager {
     /// The application scripts directory
     private let path: URL
     
-    /// The user's script file location
-    private var file: URL { path.appendingPathComponent("script") }
+    private var scriptFile: URL? {
+        ["script.sh", "script"]
+            .map { path.appendingPathComponent($0) }
+            .first { FileManager.default.fileExists(atPath: $0.path) }
+    }
 
     /**
      Initialize the script manager and locate the application's scripts directory.
@@ -49,7 +52,7 @@ final class ScriptManager {
     }
     
     func run(_ event: Event) async throws {
-        guard FileManager.default.fileExists(atPath: file.path) else {
+        guard let file = scriptFile else {
             throw CocoaError(.fileNoSuchFile)
         }
         let process = Process()

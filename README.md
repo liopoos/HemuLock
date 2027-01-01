@@ -92,13 +92,13 @@ Select Webhook in **Preferences → Notify**. Like other notification channels, 
 
 ## Script
 
-When **Execute Script** is enabled, HemuLock runs a shell script each time an event is triggered. The script file must be located at:
+When **Execute Script** is enabled, HemuLock runs the following file for selected events.
 
 ```
-~/Library/Application Scripts/com.cyberstack.HemuLock/script
+~/Library/Application Scripts/com.cyberstack.HemuLock/script.sh
 ```
 
-**Note**: This is a **file**, not a folder.
+If `script.sh` is missing, HemuLock runs the legacy file `script` in the same folder. If both files exist, only `script.sh` runs.
 
 The event name is passed as the first argument (`$1`) to the script.
 

@@ -92,13 +92,13 @@ HemuLock 支持在事件触发时向自定义 URL 发送 HTTP POST 请求。你�
 
 ## 脚本
 
-如果打开「执行脚本」，当事件被激活时，HemuLock 将执行一个 Shell 脚本，脚本文件位于：
+打开「执行脚本」后，所选事件触发时，HemuLock 会执行以下脚本文件。
 
 ```
-~/Library/Application Scripts/com.cyberstack.HemuLock/script
+~/Library/Application Scripts/com.cyberstack.HemuLock/script.sh
 ```
 
-**注意：** 这是一个可编辑**文件**，而不是文件夹。
+如果 `script.sh` 不存在，HemuLock 会执行同一目录下的旧版文件 `script`。两个文件同时存在时，只执行 `script.sh`。
 
 脚本将以事件名称作为第一个参数（`$1`）被调用。
 

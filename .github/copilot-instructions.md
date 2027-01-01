@@ -31,7 +31,6 @@ Use [AGENTS.md](../AGENTS.md) for build commands, coding conventions, configurat
 - Event names stored as raw values (e.g., "SYSTEM_LOCK") - these are localization keys
 
 ### Sandboxing
-- Scripts must be at `~/Library/Application Scripts/com.cyberstack.HemuLock/script`
-- This is a **file**, not a directory (common mistake in documentation)
+- Look for `script.sh` in `~/Library/Application Scripts/com.cyberstack.HemuLock/`. Use the legacy file `script` only when `script.sh` is missing.
 - Script receives event name as first argument (e.g., `$1 = "SYSTEM_LOCK"`)
 - Configured via `ScriptManager.swift` with entitlement restrictions
