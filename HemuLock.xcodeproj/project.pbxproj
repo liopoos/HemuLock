@@ -72,6 +72,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		DECA00000000000000000001 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
 		2889818F2B5E3ADE0078834D /* DoNotDisturbPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoNotDisturbPanelView.swift; sourceTree = "<group>"; };
 		280580F22F07C461003501F0 /* EventPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventPanelView.swift; sourceTree = "<group>"; };
 		280580FF2F07F3F0003501F0 /* FileLogHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileLogHandler.swift; sourceTree = "<group>"; };
@@ -222,6 +223,7 @@
 		28B243D326145BAA00367F57 = {
 			isa = PBXGroup;
 			children = (
+				DECA00000000000000000001 /* Version.xcconfig */,
 				28B243DE26145BAA00367F57 /* HemuLock */,
 				28B243DD26145BAA00367F57 /* Products */,
 			);
@@ -313,6 +315,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 28B2440226145BAD00367F57 /* Build configuration list for PBXNativeTarget "HemuLock" */;
 			buildPhases = (
+				DECA00000000000000000002 /* Generate Info.plist with Git Build Number */,
 				28B243D826145BAA00367F57 /* Sources */,
 				28B243D926145BAA00367F57 /* Frameworks */,
 				28B243DA26145BAA00367F57 /* Resources */,
@@ -383,6 +386,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		DECA00000000000000000002 /* Generate Info.plist with Git Build Number */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/HemuLock/Info.plist",
+			);
+			name = "Generate Info.plist with Git Build Number";
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/HemuLock-Info.plist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if ! build=$(git -C \"$SRCROOT\" rev-list --count HEAD 2>/dev/null); then\n    echo \"warning: Git history unavailable. Using build number 1.\"\n    build=1\nfi\n/usr/bin/plutil -insert CFBundleVersion -string \"$build\" -o \"$SCRIPT_OUTPUT_FILE_0\" \"$SCRIPT_INPUT_FILE_0\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		28B243D826145BAA00367F57 /* Sources */ = {
@@ -587,6 +610,7 @@
 		};
 		28B2440326145BAD00367F57 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = DECA00000000000000000001 /* Version.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -594,15 +618,13 @@
 				CODE_SIGN_ENTITLEMENTS = HemuLock/HemuLock.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
-				INFOPLIST_FILE = HemuLock/Info.plist;
+				INFOPLIST_FILE = "$(DERIVED_FILE_DIR)/HemuLock-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.2.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cyberstack.HemuLock;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "HemuLock/HemuLock-Bridging-Header.h";
@@ -613,6 +635,7 @@
 		};
 		28B2440426145BAD00367F57 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = DECA00000000000000000001 /* Version.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -620,15 +643,13 @@
 				CODE_SIGN_ENTITLEMENTS = HemuLock/HemuLock.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
-				INFOPLIST_FILE = HemuLock/Info.plist;
+				INFOPLIST_FILE = "$(DERIVED_FILE_DIR)/HemuLock-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.2.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cyberstack.HemuLock;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "HemuLock/HemuLock-Bridging-Header.h";
