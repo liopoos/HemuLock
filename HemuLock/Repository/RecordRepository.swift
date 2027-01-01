@@ -24,9 +24,9 @@ class RecordRepository {
 
     init() {
         do {
-            dbManager = try SQLiteManager(dbName: "hemu_data", tableName: "record")
-            db = dbManager.getDb()
-            table = dbManager.getTable()
+            dbManager = try SQLiteManager()
+            db = dbManager.database
+            table = Table("record")
             
             // Attempt create table.
             try db.run(table.create(ifNotExists: true) { builder in

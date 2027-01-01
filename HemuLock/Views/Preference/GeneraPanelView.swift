@@ -69,7 +69,7 @@ struct GeneraPanelView: View {
             Settings.Section(title: "") {
                 HStack {
                     Button("SETTING_OPEN_DB_FILE".localized) {
-                        NSWorkspace.shared.open(RecordRepository.shared.dbManager.getPath())
+                        NSWorkspace.shared.open(RecordRepository.shared.dbManager.directory)
                     }
 
                     Button("SETTING_OPEN_SCRIPT_FILE".localized) {
