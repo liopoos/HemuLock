@@ -8,6 +8,9 @@
 import Foundation
 
 struct AppConfig: Codable, Equatable {
+    static let customAwakeLimit = 5
+    static let customAwakeMinutesRange = 1...(Int(Int32.max) / 60)
+
     var isExecScript = false
     var activeEvents = [Event.systemLock.tag, Event.systemUnLock.tag]
     var notifyType = Notify.none.tag
@@ -16,6 +19,7 @@ struct AppConfig: Codable, Equatable {
     var isNotifyForKeepAwake = true
     var isKeepAwakeEnabled = true
     var enabledKeepAwakeOptions: [Int: Bool] = [:]
+    var customKeepAwakeMinutes: [Int] = []
     var isRecordEvent = false
     var webhookConfig = WebhookConfig()
     var doNotDisturb = DoNotDisturbConfig()
@@ -25,7 +29,7 @@ struct AppConfig: Codable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case isExecScript, activeEvents, notifyType, notifyConfig, isNotifyForEvents
-        case isNotifyForKeepAwake, isKeepAwakeEnabled, enabledKeepAwakeOptions
+        case isNotifyForKeepAwake, isKeepAwakeEnabled, enabledKeepAwakeOptions, customKeepAwakeMinutes
         case isRecordEvent, webhookConfig, doNotDisturb
     }
 
@@ -41,6 +45,12 @@ struct AppConfig: Codable, Equatable {
         isNotifyForKeepAwake = try values.decodeIfPresent(Bool.self, forKey: .isNotifyForKeepAwake) ?? true
         isKeepAwakeEnabled = try values.decodeIfPresent(Bool.self, forKey: .isKeepAwakeEnabled) ?? true
         enabledKeepAwakeOptions = try values.decodeIfPresent([Int: Bool].self, forKey: .enabledKeepAwakeOptions) ?? [:]
+        customKeepAwakeMinutes = try values.decodeIfPresent([Int].self, forKey: .customKeepAwakeMinutes) ?? []
+        guard customKeepAwakeMinutes.count <= Self.customAwakeLimit,
+              Set(customKeepAwakeMinutes).count == customKeepAwakeMinutes.count,
+              customKeepAwakeMinutes.allSatisfy(Self.customAwakeMinutesRange.contains) else {
+            throw CocoaError(.coderReadCorrupt)
+        }
         isRecordEvent = try values.decodeIfPresent(Bool.self, forKey: .isRecordEvent) ?? false
         webhookConfig = try values.decodeIfPresent(WebhookConfig.self, forKey: .webhookConfig) ?? WebhookConfig()
         doNotDisturb = try values.decodeIfPresent(DoNotDisturbConfig.self, forKey: .doNotDisturb) ?? DoNotDisturbConfig()

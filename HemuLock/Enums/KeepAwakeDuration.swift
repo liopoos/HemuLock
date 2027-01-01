@@ -66,6 +66,7 @@ enum KeepAwakePreset: Int, CaseIterable {
 enum KeepAwakeOption: Equatable, Identifiable {
     case duration(KeepAwakeDuration)
     case preset(KeepAwakePreset)
+    case custom(minutes: Int)
 
     static let builtIns = KeepAwakeDuration.allCases.map(Self.duration) + KeepAwakePreset.allCases.map(Self.preset)
 
@@ -73,6 +74,7 @@ enum KeepAwakeOption: Equatable, Identifiable {
         switch self {
         case .duration(let duration): duration.tag
         case .preset(let preset): preset.tag
+        case .custom(let minutes): -minutes
         }
     }
 
@@ -80,6 +82,8 @@ enum KeepAwakeOption: Equatable, Identifiable {
         switch self {
         case .duration(let duration): duration.localizationKey.localized
         case .preset(let preset): preset.localizationKey.localized
+        case .custom(let minutes):
+            String(format: "KEEP_AWAKE_MINUTES_FORMAT".localized, minutes)
         }
     }
 
@@ -87,6 +91,7 @@ enum KeepAwakeOption: Equatable, Identifiable {
         switch self {
         case .duration(let duration): duration.seconds.map { Date().addingTimeInterval(TimeInterval($0)) }
         case .preset(let preset): preset.deadline()
+        case .custom(let minutes): Date().addingTimeInterval(TimeInterval(minutes * 60))
         }
     }
 

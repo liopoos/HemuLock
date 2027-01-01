@@ -139,6 +139,16 @@
 "KEEP_AWAKE_PRESET_TONIGHT" = "Until Tonight (21:00)";
 "KEEP_AWAKE_PRESET_MIDNIGHT" = "Until Midnight (23:59)";
 "KEEP_AWAKE_PRESETS" = "Presets";
+"KEEP_AWAKE_CUSTOM" = "Custom Durations";
+"KEEP_AWAKE_ADD_DURATION" = "Add Duration…";
+"KEEP_AWAKE_ADD_TITLE" = "Add Keep Awake Duration";
+"KEEP_AWAKE_MINUTES_INPUT" = "Enter minutes";
+"KEEP_AWAKE_DUPLICATE" = "This duration is already in the list.";
+"KEEP_AWAKE_INVALID" = "Enter a valid positive whole number.";
+"KEEP_AWAKE_MINUTES" = "Minutes";
+"KEEP_AWAKE_MINUTES_FORMAT" = "%d min";
+"KEEP_AWAKE_ADD" = "Add";
+"KEEP_AWAKE_REMOVE" = "Remove %@";
 "KEEP_AWAKE_PRESET_NAME" = "Preset";
 "KEEP_AWAKE_PRESET_ENABLED" = "Enabled";
 "KEEP_AWAKE_END_AT_FORMAT" = "Ends at %@";

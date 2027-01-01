@@ -171,6 +171,7 @@ final class MenuController: NSObject, NSMenuDelegate {
         let groups: [[KeepAwakeOption]] = [
             [.duration(.permanent)],
             KeepAwakeDuration.allCases.filter { $0 != .permanent }.map(KeepAwakeOption.duration),
+            config.customKeepAwakeMinutes.map(KeepAwakeOption.custom),
             KeepAwakePreset.allCases.map(KeepAwakeOption.preset)
         ]
         for group in groups {
