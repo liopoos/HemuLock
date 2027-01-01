@@ -6,10 +6,12 @@
 //
 
 import Foundation
+import Logging
 
 final class DefaultsManager {
     static let shared = DefaultsManager()
 
+    private let logger = LogManager.shared.logger(for: "DefaultsManager")
     private let defaults: UserDefaults
     private let credentialsURL: URL
     private let key = "app_config_v3"
@@ -22,11 +24,15 @@ final class DefaultsManager {
 
     func load() throws -> (config: AppConfig, retiredService: Bool) {
         if let data = defaults.data(forKey: key) {
-            let backup = try JSONDecoder().decode(ConfigurationBackup.self, from: data)
+            let backup = try withDiagnostics("Decode settings") {
+                try JSONDecoder().decode(ConfigurationBackup.self, from: data)
+            }
             return (try loadSettings(backup), false)
         }
         guard let legacy = defaults.data(forKey: legacyKey) else { return (AppConfig(), false) }
-        let backup = try JSONDecoder().decode(ConfigurationBackup.self, from: legacy)
+        let backup = try withDiagnostics("Decode legacy settings") {
+            try JSONDecoder().decode(ConfigurationBackup.self, from: legacy)
+        }
         let config = backup.restoring(over: AppConfig())
         try save(config, previous: nil)
         defaults.removeObject(forKey: legacyKey)
@@ -35,25 +41,35 @@ final class DefaultsManager {
 
     func save(_ config: AppConfig, previous: AppConfig?) throws {
         if config.credentials != (previous?.credentials ?? ServiceCredentials()) {
-            try writeCredentials(config.credentials)
+            try withDiagnostics("Save credentials") { try writeCredentials(config.credentials) }
         }
-        try writeSettings(config)
+        try withDiagnostics("Save settings") { try writeSettings(config) }
     }
 
     private func loadSettings(_ backup: ConfigurationBackup) throws -> AppConfig {
         var config = backup.settings
         guard FileManager.default.fileExists(atPath: credentialsURL.path) else { return config }
-        let stored = try readCredentials()
+        let stored = try withDiagnostics("Load credentials") { try readCredentials() }
         config.credentials = stored.services
         guard let url = stored.legacyWebhookURL else { return config }
 
         // If cleanup was interrupted, the newer settings already have the authoritative URL.
         if backup.version == 1 {
             config.webhookConfig.url = url
-            try writeSettings(config)
+            try withDiagnostics("Migrate settings") { try writeSettings(config) }
         }
-        try writeCredentials(stored.services)
+        try withDiagnostics("Migrate credentials") { try writeCredentials(stored.services) }
         return config
+    }
+
+    private func withDiagnostics<T>(_ stage: String, _ operation: () throws -> T) rethrows -> T {
+        do {
+            return try operation()
+        } catch {
+            let failure = error as NSError
+            logger.error("\(stage) failed, domain=\(failure.domain), code=\(failure.code)")
+            throw error
+        }
     }
 
     private func writeSettings(_ config: AppConfig) throws {
