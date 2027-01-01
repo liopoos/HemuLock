@@ -9,6 +9,10 @@ import Foundation
 
 extension EventDispatcher {
     static let standard = EventDispatcher(actions: [
+        EventAction("autoLock", events: [.systemLock, .systemUnLock, .systemSleep, .systemWake],
+                    scope: .all) { context in
+            await appState.autoLock.handle(context.event)
+        },
         // History records even events that are disabled for outbound actions.
         EventAction("history", scope: .all, when: { $0.config.isRecordEvent }) { context in
             do {

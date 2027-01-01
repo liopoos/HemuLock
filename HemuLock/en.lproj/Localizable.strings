@@ -211,3 +211,27 @@
 "DND_NOTIFICATION" = "Event notifications";
 "DND_SCRIPT" = "Scripts";
 "DND_INVALID" = "Pick days, actions and distinct times, or use All Day.";
+
+"AUTO_LOCK" = "Auto Lock";
+"SELECT_DEVICE" = "Select Device";
+"VIEW_ALL_DEVICES" = "View All Devices…";
+"AUTO_LOCK_DEVICE" = "Selected Device";
+"AUTO_LOCK_CLEAR" = "Deselect";
+"AUTO_LOCK_THRESHOLD" = "Signal Threshold";
+"AUTO_LOCK_WEAK_DELAY" = "Weak Signal Lock Delay";
+"AUTO_LOCK_SIGNAL_TIMEOUT" = "Signal Loss Timeout";
+"AUTO_LOCK_SECONDS" = "s";
+"AUTO_LOCK_CHOOSE" = "Select a Bluetooth LE device.";
+"AUTO_LOCK_OFF" = "Auto Lock is off.";
+"AUTO_LOCK_WAITING" = "Waiting for device to come closer…";
+"AUTO_LOCK_NEARBY" = "Device nearby. Monitoring signal.";
+"AUTO_LOCK_WEAK" = "Weak signal. Lock pending.";
+"AUTO_LOCK_FAILED" = "Lock failed. Check the logs.";
+"BLE_SCANNING" = "Scanning for devices…";
+"BLE_STARTING" = "Starting Bluetooth…";
+"BLE_ENABLE" = "Turn on Auto Lock to scan for devices.";
+"BLE_REENABLE" = "Turn Auto Lock off and on to allow Bluetooth access.";
+"BLE_DENIED" = "Allow HemuLock in Privacy & Security → Bluetooth.";
+"BLE_OFF" = "Turn on Bluetooth.";
+"BLE_UNSUPPORTED" = "This Mac does not support Bluetooth LE.";
+"BLE_NOT_SEEN" = "Not detected";

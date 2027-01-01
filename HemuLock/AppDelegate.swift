@@ -19,6 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusTimer: Timer?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
+        // Keep the menu bar presentation without LSUIElement, which can restrict BLE discovery.
+        NSApp.setActivationPolicy(.accessory)
         let current = NSRunningApplication.current
         let identifier = AppInfoHelper.shared.bundleIdentifier
         let instances = NSRunningApplication.runningApplications(withBundleIdentifier: identifier)

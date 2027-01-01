@@ -213,3 +213,27 @@
 "DND_NOTIFICATION" = "事件通知";
 "DND_SCRIPT" = "执行脚本";
 "DND_INVALID" = "请选择星期和动作，并设置不同的起止时间或选择全天。";
+
+"AUTO_LOCK" = "自动锁定";
+"SELECT_DEVICE" = "选择设备";
+"VIEW_ALL_DEVICES" = "查看全部设备…";
+"AUTO_LOCK_DEVICE" = "已选设备";
+"AUTO_LOCK_CLEAR" = "取消选择";
+"AUTO_LOCK_THRESHOLD" = "信号阈值";
+"AUTO_LOCK_WEAK_DELAY" = "弱信号锁定延迟";
+"AUTO_LOCK_SIGNAL_TIMEOUT" = "信号丢失超时";
+"AUTO_LOCK_SECONDS" = "秒";
+"AUTO_LOCK_CHOOSE" = "请选择低功耗蓝牙设备。";
+"AUTO_LOCK_OFF" = "自动锁定已关闭。";
+"AUTO_LOCK_WAITING" = "等待设备靠近…";
+"AUTO_LOCK_NEARBY" = "设备在附近，正在监测。";
+"AUTO_LOCK_WEAK" = "信号弱，等待锁定。";
+"AUTO_LOCK_FAILED" = "锁屏失败，请查看日志。";
+"BLE_SCANNING" = "正在扫描附近设备…";
+"BLE_STARTING" = "正在启动蓝牙…";
+"BLE_ENABLE" = "开启自动锁定后可扫描设备。";
+"BLE_REENABLE" = "请重新开启自动锁定以授权蓝牙。";
+"BLE_DENIED" = "请在“隐私与安全性 → 蓝牙”中允许 HemuLock。";
+"BLE_OFF" = "请打开蓝牙。";
+"BLE_UNSUPPORTED" = "此 Mac 不支持低功耗蓝牙。";
+"BLE_NOT_SEEN" = "未检测到";

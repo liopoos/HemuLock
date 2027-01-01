@@ -11,5 +11,6 @@
 #include <stdio.h>
 
 void sleepNow(void);
+int lockScreenNow(void);
 
 #endif /* sleep_h */

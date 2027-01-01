@@ -10,6 +10,7 @@ import Foundation
 
 @MainActor
 final class MenuController: NSObject, NSMenuDelegate {
+    private static let deviceLimit = 12
     let mainMenu = NSMenu()
     private lazy var settings = SettingsWindowController()
 
@@ -34,6 +35,17 @@ final class MenuController: NSObject, NSMenuDelegate {
         mainMenu.addItem(NSMenuItem.separator())
 
         mainMenu.addItem(withTitle: "RUN_SCREENSAVER".localized, action: #selector(MenuController.runScreenSaver), keyEquivalent: "S")
+        mainMenu.addItem(NSMenuItem.separator())
+
+        mainMenu.addItem(withTitle: "AUTO_LOCK".localized, action: #selector(toggleAutoLock),
+                         keyEquivalent: "").tag = MenuItem.autoLock.tag
+        let deviceMenu = NSMenu()
+        deviceMenu.delegate = self
+        deviceMenu.autoenablesItems = false
+        deviceMenu.addItem(withTitle: "BLE_STARTING".localized, action: nil, keyEquivalent: "")
+        let devices = mainMenu.addItem(withTitle: "SELECT_DEVICE".localized, action: nil, keyEquivalent: "")
+        devices.tag = MenuItem.selectDevice.tag
+        devices.submenu = deviceMenu
         mainMenu.addItem(NSMenuItem.separator())
 
         // Keep Awake sub menu
@@ -112,8 +124,23 @@ final class MenuController: NSObject, NSMenuDelegate {
         }
     }
 
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        if menu === mainMenu.item(withTag: MenuItem.selectDevice.tag)?.submenu {
+            updateDeviceMenu(menu)
+        }
+    }
+
     func menuWillOpen(_ menu: NSMenu) {
+        if menu === mainMenu.item(withTag: MenuItem.selectDevice.tag)?.submenu {
+            appState.autoLock.onMenuRefresh = { [weak self, weak menu] in
+                if let menu { self?.updateDeviceMenu(menu) }
+            }
+            return
+        }
         appState.refreshLoginStatus()
+        let autoLock = appState.appConfig.autoLock
+        menu.item(withTag: MenuItem.autoLock.tag)?.state = autoLock.isEnabled ? .on : .off
+        menu.item(withTag: MenuItem.selectDevice.tag)?.isEnabled = autoLock.isEnabled
         menu.item(withTag: MenuItem.setLaunchAtLogin.tag)?.state = switch appState.loginStatus {
         case .enabled: .on
         case .requiresApproval: .mixed
@@ -122,6 +149,59 @@ final class MenuController: NSObject, NSMenuDelegate {
         menu.item(withTag: MenuItem.setEventRecord.tag)?.state = appState.appConfig.isRecordEvent ? .on : .off
         updateSubMenu(menu)
         updateRecordsMenu()
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        if menu !== mainMenu { appState.autoLock.onMenuRefresh = nil }
+    }
+
+    private func updateDeviceMenu(_ menu: NSMenu) {
+        let monitor = appState.autoLock
+        populateDeviceMenu(menu, devices: monitor.devices, selected: appState.appConfig.autoLock.device,
+                           message: monitor.scanMessage)
+    }
+
+    func populateDeviceMenu(_ menu: NSMenu, devices: [AutoLockMonitor.Reading],
+                            selected: BluetoothDevice?, message: String?) {
+        var rows: [(title: String, device: BluetoothDevice?)] = []
+        if let selected {
+            let reading = devices.first { $0.id == selected.id }
+            let signal = reading.map { "\($0.rssi) dBm" } ?? "BLE_NOT_SEEN".localized
+            rows.append(("\(selected.title)   \(signal)", selected))
+        }
+
+        let candidates = devices.filter { $0.id != selected?.id }
+        let slots = Self.deviceLimit - rows.count
+        let hasMore = candidates.count > slots
+        // Rank by signal for inclusion, but keep the scanner's stable row order.
+        let visible = Set(candidates.sorted { $0.rssi > $1.rssi }.prefix(slots).map(\.id))
+        for reading in candidates where visible.contains(reading.id) {
+            rows.append(("\(reading.device.title)   \(reading.rssi) dBm", reading.device))
+        }
+        if let message { rows.append((message, nil)) }
+
+        if let item = menu.highlightedItem, let device = item.representedObject as? BluetoothDevice {
+            let index = menu.index(of: item)
+            if !rows.indices.contains(index) || rows[index].device?.id != device.id { return }
+        }
+        if menu.numberOfItems != rows.count + (hasMore ? 2 : 0) {
+            while menu.numberOfItems > rows.count { menu.removeItem(at: rows.count) }
+            while menu.numberOfItems < rows.count { menu.addItem(NSMenuItem()) }
+            if hasMore {
+                menu.addItem(.separator())
+                menu.addItem(withTitle: "VIEW_ALL_DEVICES".localized, action: #selector(viewAllDevices),
+                             keyEquivalent: "").target = self
+            }
+        }
+        for (item, row) in zip(menu.items, rows) {
+            let (title, device) = row
+            item.title = title
+            item.isEnabled = device != nil
+            item.target = self
+            item.action = device == nil ? nil : #selector(selectDevice)
+            item.representedObject = device
+            item.state = device != nil && device?.id == selected?.id ? .on : .off
+        }
     }
 
     func updateStatusLight(isQuiet: Bool) {
@@ -263,6 +343,12 @@ final class MenuController: NSObject, NSMenuDelegate {
     }
 
     @objc private func setScript() { appState.appConfig.isExecScript.toggle() }
+    @objc private func toggleAutoLock() { appState.isAutoLockEnabled.toggle() }
+    @objc private func viewAllDevices() { settings.present(selecting: "AUTO_LOCK") }
+    @objc private func selectDevice(_ item: NSMenuItem) {
+        guard let device = item.representedObject as? BluetoothDevice else { return }
+        appState.appConfig.autoLock.device = device
+    }
     @objc private func toggleDoNotDisturb() { appState.appConfig.doNotDisturb.isEnabled.toggle() }
     @objc private func setNotify(_ item: NSMenuItem) { appState.appConfig.notifyType = item.tag }
     @objc private func setEvent(_ item: NSMenuItem) { appState.appConfig.toggleEvent(item.tag) }

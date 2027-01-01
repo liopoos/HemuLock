@@ -16,6 +16,7 @@ final class SettingsWindowController: NSWindowController {
         tabs.tabStyle = .toolbar
         tabs.tabViewItems = [
             Self.tab("GENERA_TITLE", symbol: "gearshape", content: GeneraPanelView()),
+            Self.tab("AUTO_LOCK", symbol: "lock", content: AutoLockPanelView()),
             Self.tab("KEEP_AWAKE_TAB", symbol: "sun.max", content: KeepAwakePanelView()),
             Self.tab("EVENT_PANEL_TITLE", symbol: "calendar.badge.clock", content: EventPanelView()),
             Self.tab("NOTIFY_TITLE", symbol: "bell", content: NotifyPanelView()),

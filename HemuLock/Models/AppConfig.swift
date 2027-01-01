@@ -23,6 +23,7 @@ struct AppConfig: Codable, Equatable {
     var isRecordEvent = false
     var webhookConfig = WebhookConfig()
     var doNotDisturb = DoNotDisturbConfig()
+    var autoLock = AutoLockConfig()
 
     // Credentials are deliberately excluded from preferences and ordinary backups.
     var credentials = ServiceCredentials()
@@ -30,7 +31,7 @@ struct AppConfig: Codable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case isExecScript, activeEvents, notifyType, notifyConfig, isNotifyForEvents
         case isNotifyForKeepAwake, isKeepAwakeEnabled, enabledKeepAwakeOptions, customKeepAwakeMinutes
-        case isRecordEvent, webhookConfig, doNotDisturb
+        case isRecordEvent, webhookConfig, doNotDisturb, autoLock
     }
 
     init() {}
@@ -54,6 +55,7 @@ struct AppConfig: Codable, Equatable {
         isRecordEvent = try values.decodeIfPresent(Bool.self, forKey: .isRecordEvent) ?? false
         webhookConfig = try values.decodeIfPresent(WebhookConfig.self, forKey: .webhookConfig) ?? WebhookConfig()
         doNotDisturb = try values.decodeIfPresent(DoNotDisturbConfig.self, forKey: .doNotDisturb) ?? DoNotDisturbConfig()
+        autoLock = try values.decodeIfPresent(AutoLockConfig.self, forKey: .autoLock) ?? AutoLockConfig()
         guard Notify(rawValue: notifyType) != nil || notifyType == 2, webhookConfig.timeout > 0 else {
             throw CocoaError(.coderReadCorrupt)
         }

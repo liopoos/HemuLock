@@ -14,8 +14,21 @@ import UserNotifications
 
 @MainActor @Observable
 final class AppStateContainer {
+    let autoLock = AutoLockMonitor()
+
+    var isAutoLockEnabled: Bool {
+        get { appConfig.autoLock.isEnabled }
+        set {
+            appConfig.autoLock.isEnabled = newValue
+            if newValue { autoLock.prepareBluetooth() }
+        }
+    }
+
     var appConfig: AppConfig {
         didSet {
+            if oldValue.autoLock != appConfig.autoLock {
+                autoLock.configure(appConfig.autoLock)
+            }
             if oldValue.isKeepAwakeEnabled && !appConfig.isKeepAwakeEnabled {
                 KeepAwakeManager.shared.stop()
             }
@@ -42,6 +55,7 @@ final class AppStateContainer {
             appConfig = AppConfig()
             settingsError = "CONFIG_LOAD_FAILED".localized
         }
+        autoLock.configure(appConfig.autoLock)
     }
 
     private func persist() {
