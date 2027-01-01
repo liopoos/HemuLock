@@ -13,8 +13,10 @@ struct NotifyConfig: Codable, Equatable {
     }
 
     struct Bark: Codable, Equatable {
-        var server = "bark.day.app"
+        var server = ""
         var critical = false
+
+        var normalizedServer: String { Self.host(server) }
 
         init() {}
 
@@ -26,11 +28,12 @@ struct NotifyConfig: Codable, Equatable {
             critical = try values.decodeIfPresent(Bool.self, forKey: .critical) ?? false
         }
 
-        static func host(_ input: String) -> String {
-            let host = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        private static func host(_ input: String) -> String {
+            let address = input.trimmingCharacters(in: .whitespacesAndNewlines)
                 .replacingOccurrences(of: "^https?://", with: "", options: [.regularExpression, .caseInsensitive])
                 .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-            return host.isEmpty ? "bark.day.app" : host
+            let path = address.firstIndex(of: "/") ?? address.endIndex
+            return address[..<path].lowercased() + address[path...]
         }
     }
 

@@ -25,7 +25,7 @@ enum NotifyAPI {
         case Notify.bark.tag:
             let bark = config.notifyConfig.bark
             guard let key = credentials.barkKey, !key.isEmpty,
-                  var url = URL(string: "https://\(NotifyConfig.Bark.host(bark.server))"), url.host != nil,
+                  var url = URL(string: "https://\(bark.normalizedServer)"), url.host?.isEmpty == false,
                   url.query == nil, url.fragment == nil else { throw NotifyError.invalidConfig }
             for part in [key, title, message] { url.append(component: part, directoryHint: .notDirectory) }
             url.append(queryItems: [

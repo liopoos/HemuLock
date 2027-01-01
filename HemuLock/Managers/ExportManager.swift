@@ -68,7 +68,7 @@ struct ConfigurationBackup: Codable {
         var restored = settings
         if omittedWebhookURL { restored.webhookConfig.url = current.webhookConfig.url }
         restored.credentials = current.credentials
-        if restored.notifyConfig.bark.server != current.notifyConfig.bark.server {
+        if restored.notifyConfig.bark.normalizedServer != current.notifyConfig.bark.normalizedServer {
             restored.credentials.barkKey = nil
         }
         if let credentials { restored.credentials.merge(credentials) }
