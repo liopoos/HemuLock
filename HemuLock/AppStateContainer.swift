@@ -6,22 +6,110 @@
 //
 
 import Foundation
-import Logging
+import Observation
+import ServiceManagement
+import UserNotifications
 
-class AppStateContainer: ObservableObject {
-    private let logger = LogManager.shared.logger(for: "AppStateContainer")
-    
-    @Published var appConfig: AppConfig {
+@MainActor let appState = AppStateContainer()
+
+@MainActor @Observable
+final class AppStateContainer {
+    var appConfig: AppConfig {
         didSet {
             if oldValue.isKeepAwakeEnabled && !appConfig.isKeepAwakeEnabled {
                 KeepAwakeManager.shared.stop()
             }
-            logger.trace("Save appConfig to UserDefaults")
-            DefaultsManager.shared.setConfig(appConfig)
+            persist()
         }
     }
 
+    private(set) var loginStatus = SMAppService.mainApp.status
+    private(set) var notificationStatus: UNAuthorizationStatus = .notDetermined
+    private(set) var recentRecords: [Record] = []
+    private(set) var historyRevision = 0
+    var historyError: String?
+    var settingsError: String?
+    var feedback: String?
+    @ObservationIgnored private var persisted: AppConfig?
+
     init() {
-        appConfig = DefaultsManager.shared.getConfig()
+        do {
+            let loaded = try DefaultsManager.shared.load()
+            appConfig = loaded.config
+            persisted = loaded.config
+            if loaded.retiredService { feedback = "SERVICE_RETIRED".localized }
+        } catch {
+            appConfig = AppConfig()
+            settingsError = "CONFIG_LOAD_FAILED".localized
+        }
+    }
+
+    private func persist() {
+        // Never overwrite unreadable data with defaults after a failed migration.
+        guard let persisted else { return }
+        do {
+            try DefaultsManager.shared.save(appConfig, previous: persisted)
+            self.persisted = appConfig
+            settingsError = nil
+        } catch {
+            settingsError = "CONFIG_SAVE_FAILED".localized
+        }
+    }
+
+    func commit(_ draft: inout ServiceCredentials) {
+        guard draft != ServiceCredentials() else { return }
+        appConfig.credentials.merge(draft)
+        draft = ServiceCredentials()
+    }
+
+    func refreshLoginStatus() {
+        loginStatus = SMAppService.mainApp.status
+    }
+
+    func setLaunchAtLogin(_ enabled: Bool) {
+        let service = SMAppService.mainApp
+        defer { refreshLoginStatus() }
+        do {
+            if enabled {
+                if service.status == .requiresApproval {
+                    SMAppService.openSystemSettingsLoginItems()
+                } else {
+                    try service.register()
+                }
+            } else {
+                try service.unregister()
+            }
+        } catch {
+            feedback = "LOGIN_FAILED".localized
+        }
+    }
+
+    func refreshNotifications(request: Bool = false) async {
+        let notifications = SystemNotificationManager.shared
+        if request {
+            do { try await notifications.requestAuthorization() }
+            catch { feedback = "PERMISSION_FAILED".localized }
+        }
+        notificationStatus = await notifications.status()
+    }
+
+    func refreshHistory() async {
+        do {
+            let repository = RecordRepository.shared
+            recentRecords = try await repository.recent()
+            historyError = try await repository.usingLegacyDatabase() ? "DATABASE_FALLBACK".localized : nil
+            historyRevision += 1
+        } catch {
+            historyError = "HISTORY_ERROR".localized
+        }
+    }
+
+    func testNotification() async -> String {
+        do {
+            try await NotifyManager.shared.send(.test, config: appConfig)
+            return "TEST_SUCCESS".localized
+        } catch {
+            return ((error as? NotifyError)?.message ?? "REQUEST_ERROR").localized
+        }
     }
 }

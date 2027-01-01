@@ -5,104 +5,87 @@
 //  Created by hades on 2024/1/20.
 //
 
-import Settings
 import SwiftUI
-
-let NotifyPanelViewController: () -> SettingsPane = {
-    let paneView = Settings.Pane(
-        identifier: .init("notify_setting"),
-        title: "NOTIFY_TITLE".localized,
-        toolbarIcon: NSImage(named: "SettingNotifyIcon")!
-    ) {
-        NotifyPanelView()
-            .environmentObject(appState)
-    }
-
-    return Settings.PaneHostingController(pane: paneView)
-}
+import UserNotifications
 
 struct NotifyPanelView: View {
-    @EnvironmentObject var appState: AppStateContainer
+    @Environment(AppStateContainer.self) private var state
 
-    private let contentWidth: Double = 540
+    @State private var draft = ServiceCredentials()
 
     var body: some View {
-        Settings.Container(contentWidth: contentWidth) {
-            Settings.Section(title: "NOTIFY_SCOPE_TITLE".localized) {
-                HStack(spacing: 16) {
-                    Toggle("NOTIFY_SCOPE_EVENTS".localized, isOn: $appState.appConfig.isNotifyForEvents)
-                        .disabled(true)
-                    Toggle("NOTIFY_SCOPE_KEEP_AWAKE".localized, isOn: $appState.appConfig.isNotifyForKeepAwake)
-                }
+        @Bindable var state = state
+        Form {
+            Section("NOTIFY_SCOPE_TITLE".localized) {
+                Toggle("NOTIFY_SCOPE_EVENTS".localized, isOn: $state.appConfig.isNotifyForEvents)
+                Toggle("NOTIFY_SCOPE_KEEP_AWAKE".localized, isOn: $state.appConfig.isNotifyForKeepAwake)
             }
-
-            Settings.Section(title: "NOTIFY_TITLE".localized) {
-                Picker("", selection: $appState.appConfig.notifyType) {
-                    ForEach(Notify.allCases, id: \.rawValue) { notify in
-                        Text(notify.name).tag(notify.tag)
+            Section {
+                Picker("NOTIFY_CHANNEL".localized, selection: $state.appConfig.notifyType) {
+                    ForEach(Notify.allCases, id: \.tag) { service in
+                        Text(service.name).tag(service.tag)
                     }
                 }
-                .labelsHidden()
-                .frame(width: 120.0)
-            }
-
-            Settings.Section {
-                EmptyView()
-            } content: {
-                VStack {
-                    switch appState.appConfig.notifyType {
-                    case Notify.pushover.rawValue:
-                        Settings.Section {
-                            Text("Token").frame(width: 50)
-                        } content: {
-                            TextField("Pushover token ", text: $appState.appConfig.notifyConfig.pushover.token)
-                        }
-                        Settings.Section {
-                            Text("User").frame(width: 50)
-                        } content: {
-                            TextField("Pushover user ", text: $appState.appConfig.notifyConfig.pushover.user)
-                        }
-                        Settings.Section {
-                            Text("Device:").frame(width: 50)
-                        } content: {
-                            TextField("Pushover device ", text: $appState.appConfig.notifyConfig.pushover.device)
-                        }
-                    case Notify.bark.rawValue:
-                        Settings.Section {
-                            Text("Server").frame(width: 50)
-                        } content: {
-                            TextField("Bark custom server, blank to use default", text: $appState.appConfig.notifyConfig.bark.server)
-                        }
-                        Settings.Section {
-                            Text("Device").frame(width: 50)
-                        } content: {
-                            TextField("Bark key secret ", text: $appState.appConfig.notifyConfig.bark.device)
-                        }
-                        Settings.Section {
-                            Text("Critical").frame(width: 50)
-                        } content: {
-                            Toggle("NOTIFY_BARK_CRITICAL".localized, isOn: $appState.appConfig.notifyConfig.bark.critical)
-                        }
-                    default:
-                        EmptyView()
+                switch state.appConfig.notifyType {
+                case Notify.pushover.tag:
+                    CredentialField("PUSHOVER_TOKEN", draft: $draft, key: \.pushoverToken)
+                    CredentialField("PUSHOVER_USER", draft: $draft, key: \.pushoverUser)
+                    TextField("PUSHOVER_DEVICE".localized, text: $state.appConfig.notifyConfig.pushover.device)
+                case Notify.bark.tag:
+                    TextField("BARK_SERVER".localized, text: $state.appConfig.notifyConfig.bark.server)
+                    CredentialField("BARK_KEY", draft: $draft, key: \.barkKey)
+                    Toggle("NOTIFY_BARK_CRITICAL".localized, isOn: $state.appConfig.notifyConfig.bark.critical)
+                case Notify.webhook.tag:
+                    WebhookPanelView()
+                default:
+                    EmptyView()
+                }
+                if state.appConfig.notifyType != Notify.none.tag {
+                    Button("NOTIFY_TEST".localized) {
+                        state.commit(&draft)
+                        Task { state.feedback = await state.testNotification() }
                     }
                 }
-                .frame(height: 100, alignment: .top)
             }
-
-            Settings.Section {
-                EmptyView()
-            } content: {
-                Button("NOTIFY_TEST".localized) {
-                    sendTestNotify()
+            Section("LOCAL_NOTIFICATIONS".localized) {
+                Text("LOCAL_NOTIFICATION_HINT".localized).foregroundStyle(.secondary)
+                switch state.notificationStatus {
+                case .notDetermined:
+                    Button("REQUEST_ACCESS".localized) {
+                        Task { await state.refreshNotifications(request: true) }
+                    }
+                case .denied:
+                    Text("NOTIFICATIONS_DENIED".localized)
+                default:
+                    Text("NOTIFICATIONS_ALLOWED".localized)
                 }
-                .padding(.top, 10)
             }
         }
+        .task { await state.refreshNotifications() }
+    }
+}
+
+private struct CredentialField: View {
+    @Environment(AppStateContainer.self) private var state
+    @Binding private var draft: ServiceCredentials
+    @FocusState private var focused: Bool
+    private let label: String
+    private let key: WritableKeyPath<ServiceCredentials, String?>
+
+    init(_ label: String, draft: Binding<ServiceCredentials>, key: WritableKeyPath<ServiceCredentials, String?>) {
+        self.label = label.localized
+        _draft = draft
+        self.key = key
     }
 
-    func sendTestNotify() {
-        let observer = EventObserver()
-        observer.sendNotify()
+    var body: some View {
+        SecureField(label, text: Binding(
+            get: { draft[keyPath: key] ?? state.appConfig.credentials[keyPath: key] ?? "" },
+            set: { draft[keyPath: key] = $0 }
+        ))
+        .focused($focused)
+        .onChange(of: focused) { if !focused { state.commit(&draft) } }
+        .onSubmit { state.commit(&draft) }
+        .onDisappear { state.commit(&draft) }
     }
 }

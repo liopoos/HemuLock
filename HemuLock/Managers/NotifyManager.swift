@@ -1,73 +1,59 @@
 //
-//  NotiftManager.swift
+//  NotifyManager.swift
 //  HemuLock
 //
 //  Created by hades on 2024/1/19.
 //
 
 import Foundation
-import Moya
-import Logging
 
-/**
- NotifyManager handles sending notifications to external services.
- 
- This manager integrates with multiple notification services (Pushover, Bark)
- using the Moya networking library. It validates service configurations and sends
- notifications based on the user's selected notification type.
- */
-class NotifyManager {
+enum NotificationContent: Sendable {
+    case event(Event, Date)
+    case keepAwake(String)
+    case test
+
+    var message: String {
+        switch self {
+        case .event(let event, _): event.name.localized
+        case .keepAwake(let message): message
+        case .test: "NOTIFY_TEST_MESSAGE".localized
+        }
+    }
+}
+
+final class NotifyManager {
     static let shared = NotifyManager()
-    private let logger = LogManager.shared.logger(for: "NotifyManager")
 
-    private let provider = MoyaProvider<NotifyAPI>()
+    private struct Receipt: Decodable {
+        let status: Int?
+        let code: Int?
+    }
 
-    // MARK: - Send Notification
-    
-    /**
-     Send a notification to the configured external service.
-     
-     This method:
-     - Validates the service configuration
-     - Selects the appropriate API based on notification type
-     - Sends the notification asynchronously
-     
-     - Parameters:
-       - title: The title of the notification
-       - message: The body content of the notification
-       
-     - Throws: NotifyError.invalidConfig if required configuration is missing
-     - Returns: true if the notification was sent successfully, false if no valid service is configured
-     */
-    func send(title: String, message: String) throws -> Bool {
-        let config = appState.appConfig.notifyConfig
-        let api: NotifyAPI
-
-        switch appState.appConfig.notifyType {
-        case Notify.pushover.tag:
-            if config.pushover.token.isEmpty || config.pushover.user.isEmpty {
-                throw NotifyError.invalidConfig
-            }
-            api = .pushover(user: config.pushover.user, token: config.pushover.token, device: config.pushover.device, title: title, message: message)
-        case Notify.bark.tag:
-            if config.bark.server.isEmpty || config.bark.device.isEmpty {
-                throw NotifyError.invalidConfig
-            }
-            api = .bark(server: config.bark.server, device: config.bark.device, title: title, message: message, level: config.bark.critical ? "critical" : "")
-        default:
-            return false
+    func send(_ content: NotificationContent, config: AppConfig) async throws {
+        if config.notifyType == Notify.webhook.tag {
+            return try await WebhookManager.shared.send(content, config: config.webhookConfig)
         }
 
-        // Send notify.
-        provider.request(api) { result in
-            switch result {
-            case .success:
-                self.logger.info("Send notify success")
-            case let .failure(error):
-                self.logger.error("Send notify failed: \(error)")
-            }
-        }
+        let title = Host.current().localizedName.map { $0 + "NOTIFY_MESSAGE_TITLE_DEVICE".localized }
+            ?? "NOTIFY_MESSAGE_TITLE".localized
+        var request = try NotifyAPI.request(title: title, message: content.message, config: config)
+        request.setValue("hemulock", forHTTPHeaderField: "x-source")
+        let data = try await HTTPClient.send(request)
+        let receipt = try JSONDecoder().decode(Receipt.self, from: data)
+        let accepted = config.notifyType == Notify.bark.tag ? receipt.code == 200 : receipt.status == 1
+        guard accepted else { throw NotifyError.requestFailed }
+    }
+}
 
-        return true
+enum HTTPClient {
+    private static let session = URLSession(configuration: .ephemeral)
+
+    @discardableResult
+    static func send(_ request: URLRequest) async throws -> Data {
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            throw NotifyError.requestFailed
+        }
+        return data
     }
 }

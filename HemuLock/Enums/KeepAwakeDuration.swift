@@ -63,29 +63,38 @@ enum KeepAwakePreset: Int, CaseIterable {
     }
 }
 
-enum KeepAwakeOption: Int, CaseIterable, Identifiable {
-    case permanent = 2001
-    case thirtyMinutes = 2002
-    case oneHour = 2003
-    case fourHours = 2004
-    case eightHours = 2005
-    case tonight = 1015
-    case midnight = 1016
+enum KeepAwakeOption: Equatable, Identifiable {
+    case duration(KeepAwakeDuration)
+    case preset(KeepAwakePreset)
 
-    var id: Int { rawValue }
+    static let builtIns = KeepAwakeDuration.allCases.map(Self.duration) + KeepAwakePreset.allCases.map(Self.preset)
 
-    var localizationKey: String {
-        if let duration = KeepAwakeDuration(rawValue: rawValue) {
-            return duration.localizationKey
+    var id: Int {
+        switch self {
+        case .duration(let duration): duration.tag
+        case .preset(let preset): preset.tag
         }
-        return KeepAwakePreset(rawValue: rawValue)?.localizationKey ?? ""
     }
 
-    var duration: KeepAwakeDuration? {
-        KeepAwakeDuration(rawValue: rawValue)
+    var title: String {
+        switch self {
+        case .duration(let duration): duration.localizationKey.localized
+        case .preset(let preset): preset.localizationKey.localized
+        }
     }
 
-    var preset: KeepAwakePreset? {
-        KeepAwakePreset(rawValue: rawValue)
+    var deadline: Date? {
+        switch self {
+        case .duration(let duration): duration.seconds.map { Date().addingTimeInterval(TimeInterval($0)) }
+        case .preset(let preset): preset.deadline()
+        }
+    }
+
+    var notification: String {
+        switch self {
+        case .duration(.permanent): "KEEP_AWAKE_NOTIFY_PERMANENT".localized
+        case .preset: title
+        default: String(format: "KEEP_AWAKE_NOTIFY_TIMED".localized, title)
+        }
     }
 }

@@ -7,8 +7,8 @@
 
 import Foundation
 
-struct Record {
-    var id: Int?
+struct Record: Identifiable {
+    var id: Int
     var event: String
     var isNotify: Bool
     var time: Date = Date()

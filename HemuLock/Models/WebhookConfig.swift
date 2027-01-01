@@ -7,16 +7,9 @@
 
 import Foundation
 
-struct WebhookConfig: Codable {
-    /// Webhook URL
-    var url: String = ""
-    
-    /// Enable webhook
-    var enabled: Bool = false
-    
-    /// Events that will trigger webhook (stored as event tags)
-    var enabledEvents: [Int] = []
-    
+struct WebhookConfig: Codable, Equatable {
+    var url = ""
+
     /// HTTP timeout in seconds
     var timeout: TimeInterval = 10.0
     
@@ -24,18 +17,16 @@ struct WebhookConfig: Codable {
     var includeSystemInfo: Bool = true
     
     enum CodingKeys: String, CodingKey {
-        case url, enabled, enabledEvents, timeout, includeSystemInfo
+        case url, timeout, includeSystemInfo
     }
     
     init() {}
     
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        url = (try? container.decode(String.self, forKey: .url)) ?? ""
-        enabled = (try? container.decode(Bool.self, forKey: .enabled)) ?? false
-        enabledEvents = (try? container.decode([Int].self, forKey: .enabledEvents)) ?? []
-        timeout = (try? container.decode(TimeInterval.self, forKey: .timeout)) ?? 10.0
-        includeSystemInfo = (try? container.decode(Bool.self, forKey: .includeSystemInfo)) ?? true
+        url = try container.decodeIfPresent(String.self, forKey: .url) ?? ""
+        timeout = try container.decodeIfPresent(TimeInterval.self, forKey: .timeout) ?? 10.0
+        includeSystemInfo = try container.decodeIfPresent(Bool.self, forKey: .includeSystemInfo) ?? true
     }
 }
 
@@ -43,6 +34,7 @@ struct WebhookConfig: Codable {
 struct WebhookPayload: Codable {
     let event: String
     let timestamp: String
+    let message: String?
     let device: DeviceInfo?
     
     struct DeviceInfo: Codable {
@@ -60,12 +52,23 @@ struct WebhookPayload: Codable {
         }
     }
     
-    init(event: Event, includeSystemInfo: Bool) {
-        self.event = event.rawValue
-        
-        let formatter = ISO8601DateFormatter()
-        self.timestamp = formatter.string(from: Date())
-        
+    init(_ content: NotificationContent, includeSystemInfo: Bool) {
+        let date: Date
+        switch content {
+        case .event(let source, let time):
+            event = source.rawValue
+            date = time
+            message = nil
+        case .keepAwake(let text):
+            event = "KEEP_AWAKE"
+            date = Date()
+            message = text
+        case .test:
+            event = "TEST"
+            date = Date()
+            message = content.message
+        }
+        timestamp = ISO8601DateFormatter().string(from: date)
         self.device = includeSystemInfo ? DeviceInfo.current() : nil
     }
 }

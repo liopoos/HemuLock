@@ -1,94 +1,182 @@
 //
-//  DoNoDisturbPanelView.swift
+//  DoNotDisturbPanelView.swift
 //  HemuLock
 //
-//  Created by hades on 2024/1/22.
+//  Created by HemuLock contributors on 2027/1/1.
 //
 
-import Settings
 import SwiftUI
 
-let DoNotDisturbPanelViewController: () -> SettingsPane = {
-    let paneView = Settings.Pane(
-        identifier: .init("do_not_disturb_setting"),
-        title: "DO_NOT_DISTURB_TITLE".localized,
-        toolbarIcon: NSImage(named: "SettingDoNotDisturbIcon")!
-    ) {
-        DoNotDisturbPanelView()
-            .environmentObject(appState)
-    }
-
-    return Settings.PaneHostingController(pane: paneView)
-}
-
-class DoNotDisturbPanelViewModel: ObservableObject {
-    @Published var start: Date = Date() {
-        didSet {
-            appState.appConfig.doNotDisturbConfig.start = formatDateByDate(date: start)
-        }
-    }
-
-    @Published var end: Date = Date() {
-        didSet {
-            appState.appConfig.doNotDisturbConfig.end = formatDateByDate(date: end)
-        }
-    }
-
-    init() {
-        start = formatDateByString(date: appState.appConfig.doNotDisturbConfig.start)
-        end = formatDateByString(date: appState.appConfig.doNotDisturbConfig.end)
-    }
-
-    func formatDateByString(date: String) -> Date {
-        let dateFormater = DateFormatter()
-        dateFormater.dateFormat = "HH:mm"
-        return dateFormater.date(from: date) ?? Date()
-    }
-
-    func formatDateByDate(date: Date) -> String {
-        let dateFormater = DateFormatter()
-        dateFormater.dateFormat = "HH:mm"
-        return dateFormater.string(from: date)
-    }
-}
-
 struct DoNotDisturbPanelView: View {
-    @EnvironmentObject var appState: AppStateContainer
-    @ObservedObject var config = DoNotDisturbPanelViewModel()
-
-    private let contentWidth: Double = 540
+    @Environment(AppStateContainer.self) private var state
+    @State private var draft: DoNotDisturbRule?
+    @State private var pendingDeletion: DoNotDisturbRule?
 
     var body: some View {
-        Settings.Container(contentWidth: contentWidth) {
-            Settings.Section(title: "") {
-                Toggle("SET_DO_NOT_DISTURB".localized, isOn: $appState.appConfig.isDoNotDisturb)
-                    .padding(.bottom, 10)
+        @Bindable var state = state
+        Form {
+            Section {
+                Toggle("SET_DO_NOT_DISTURB".localized, isOn: $state.appConfig.doNotDisturb.isEnabled)
+                    .disabled(state.appConfig.doNotDisturb.rules.isEmpty)
+            } footer: {
+                Text("DND_DESCRIPTION".localized)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
+            Section("DND_RULES".localized) {
+                if state.appConfig.doNotDisturb.rules.isEmpty {
+                    Text("DND_EMPTY".localized).foregroundStyle(.secondary)
+                }
+                ForEach($state.appConfig.doNotDisturb.rules) { $rule in
+                    HStack(spacing: 14) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(rule.timeRange).font(.headline).monospacedDigit()
+                            Text(rule.repeatSummary)
+                            Text(rule.actionSummary).font(.callout).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button("DND_EDIT".localized) { draft = rule }
+                        Button(role: .destructive) { pendingDeletion = rule } label: {
+                            Label("DND_DELETE".localized, systemImage: "trash").labelStyle(.iconOnly)
+                        }
+                        .help("DND_DELETE".localized)
+                        Toggle(rule.repeatSummary + " " + rule.timeRange, isOn: $rule.isEnabled)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                    }
+                }
+                Button { draft = DoNotDisturbRule() } label: {
+                    Label("DND_ADD".localized, systemImage: "plus")
+                }
+            }
+        }
+        .sheet(item: $draft) { rule in
+            RuleEditor(rule: rule, editing: state.appConfig.doNotDisturb.rules.contains { $0.id == rule.id }) {
+                state.appConfig.doNotDisturb.save($0)
+            }
+        }
+        .confirmationDialog("DND_DELETE_CONFIRM".localized, isPresented: Binding(
+            get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }
+        ), titleVisibility: .visible, presenting: pendingDeletion) { rule in
+            Button("DND_DELETE".localized, role: .destructive) { state.appConfig.doNotDisturb.remove(rule) }
+            Button("CANCEL".localized, role: .cancel) {}
+        } message: { rule in
+            Text(rule.repeatSummary + "  " + rule.timeRange)
+        }
+    }
+}
 
-            Settings.Section(title: "DO_NOT_DISTURB_CYCLE".localized) {
-                HStack {
-                    Toggle("DO_NOT_DISTURB_CYCLE_MONDAY".localized, isOn: $appState.appConfig.doNotDisturbConfig.cycle.monday)
-                    Toggle("DO_NOT_DISTURB_CYCLE_TUESDAY".localized, isOn: $appState.appConfig.doNotDisturbConfig.cycle.tuesday)
-                    Toggle("DO_NOT_DISTURB_CYCLE_WEDNESDAY".localized, isOn: $appState.appConfig.doNotDisturbConfig.cycle.wednesday)
-                    Toggle("DO_NOT_DISTURB_CYCLE_THURSDAY".localized, isOn: $appState.appConfig.doNotDisturbConfig.cycle.thursday)
-                    Toggle("DO_NOT_DISTURB_CYCLE_FRIDAY".localized, isOn: $appState.appConfig.doNotDisturbConfig.cycle.firday)
-                    Toggle("DO_NOT_DISTURB_CYCLE_SATURDAY".localized, isOn: $appState.appConfig.doNotDisturbConfig.cycle.saturday)
-                    Toggle("DO_NOT_DISTURB_CYCLE_SUNDAY".localized, isOn: $appState.appConfig.doNotDisturbConfig.cycle.sunday)
-                }
-            }
-            Settings.Section(title: "DO_NOT_DISTURB_CYCLE".localized) {
-                VStack {
-                    DatePicker("DO_NOT_DISTURB_START", selection: $config.start, displayedComponents: [.hourAndMinute])
-                    DatePicker("DO_NOT_DISTURB_END", selection: $config.end, displayedComponents: [.hourAndMinute])
-                }
-            }
+private struct RuleEditor: View {
+    @Environment(\.dismiss) private var dismiss
+    @State var rule: DoNotDisturbRule
+    let editing: Bool
+    let save: (DoNotDisturbRule) -> Void
 
-            Settings.Section(title: "DO_NOT_DISTURB_TYPE".localized) {
-                HStack {
-                    Toggle("SET_NOTIFY".localized, isOn: $appState.appConfig.doNotDisturbConfig.type.notify)
-                    Toggle("SET_SCRIPT".localized, isOn: $appState.appConfig.doNotDisturbConfig.type.script)
+    var body: some View {
+        VStack(spacing: 0) {
+            Text((editing ? "DND_EDIT_TITLE" : "DND_ADD").localized)
+                .font(.headline).padding(.top)
+            Form {
+                Section("DND_REPEAT".localized) {
+                    HStack {
+                        Button("DND_DAILY".localized) { rule.days = DoNotDisturbRule.everyDay }
+                        Button("DND_WEEKDAYS".localized) { rule.days = DoNotDisturbRule.weekdays }
+                        Button("DND_WEEKEND".localized) { rule.days = DoNotDisturbRule.weekend }
+                    }
+                    HStack {
+                        ForEach(DoNotDisturbRule.dayOrder, id: \.self) { day in
+                            Toggle(Calendar.current.shortStandaloneWeekdaySymbols[day - 1],
+                                   isOn: membership(day, in: $rule.days))
+                                .toggleStyle(.button)
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                }
+                Section {
+                    Toggle("DND_ALL_DAY".localized, isOn: $rule.allDay)
+                    DatePicker("DND_START".localized, selection: time($rule.startMinute),
+                               displayedComponents: .hourAndMinute)
+                        .disabled(rule.allDay)
+                    DatePicker((rule.isOvernight ? "DND_END_NEXT" : "DND_END").localized,
+                               selection: time($rule.endMinute), displayedComponents: .hourAndMinute)
+                        .disabled(rule.allDay)
+                }
+                Section("DND_ACTIONS".localized) {
+                    HStack(spacing: 24) {
+                        ForEach(MutedAction.allCases, id: \.self) { action in
+                            Toggle(action.title, isOn: membership(action, in: $rule.actions))
+                        }
+                    }
+                    .toggleStyle(.checkbox)
                 }
             }
+            .formStyle(.grouped)
+            Divider()
+            HStack {
+                if !rule.isValid {
+                    Text("DND_INVALID".localized).font(.callout).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("CANCEL".localized) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("DND_SAVE".localized) {
+                    save(rule)
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(!rule.isValid)
+            }
+            .padding()
+        }
+        .frame(width: 490, height: 475)
+    }
+
+    private func membership<T: Hashable>(_ value: T, in selection: Binding<Set<T>>) -> Binding<Bool> {
+        Binding(get: { selection.wrappedValue.contains(value) }, set: { selected in
+            if selected { selection.wrappedValue.insert(value) }
+            else { selection.wrappedValue.remove(value) }
+        })
+    }
+
+    // Use a fixed local day so a daylight-saving transition today doesn't skip a picker value.
+    private func time(_ minutes: Binding<Int>) -> Binding<Date> {
+        let calendar = Calendar.current
+        let midnight = calendar.startOfDay(for: Date(timeIntervalSinceReferenceDate: 0))
+        return Binding(
+            get: { midnight.addingTimeInterval(Double(minutes.wrappedValue * 60)) },
+            set: { minutes.wrappedValue = calendar.component(.hour, from: $0) * 60 + calendar.component(.minute, from: $0) }
+        )
+    }
+}
+
+private extension DoNotDisturbRule {
+    static let dayOrder = [2, 3, 4, 5, 6, 7, 1]
+
+    var isOvernight: Bool { !allDay && startMinute > endMinute }
+
+    var timeRange: String {
+        if allDay { return "DND_ALL_DAY".localized }
+        let start = String(format: "%02d:%02d", startMinute / 60, startMinute % 60)
+        let end = String(format: "%02d:%02d", endMinute / 60, endMinute % 60)
+        return start + " – " + (isOvernight ? "DND_NEXT_DAY".localized + " " : "") + end
+    }
+
+    var repeatSummary: String {
+        if days == Self.everyDay { return "DND_DAILY".localized }
+        if days == Self.weekdays { return "DND_WEEKDAYS".localized }
+        if days == Self.weekend { return "DND_WEEKEND".localized }
+        let names = Calendar.current.shortStandaloneWeekdaySymbols
+        return Self.dayOrder.filter(days.contains).map { names[$0 - 1] }.joined(separator: " · ")
+    }
+
+    var actionSummary: String {
+        MutedAction.allCases.filter(actions.contains).map(\.title).joined(separator: " · ")
+    }
+}
+
+private extension MutedAction {
+    var title: String {
+        switch self {
+        case .notification: "DND_NOTIFICATION".localized
+        case .script: "DND_SCRIPT".localized
         }
     }
 }

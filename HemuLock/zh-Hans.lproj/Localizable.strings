@@ -16,14 +16,13 @@
 "RECORD_EVENT" = "记录事件";
 "LAUNCH_AT_LOGIN" = "登录时启动";
 "SET_PREFERENCES" = "偏好设置...";
-"SET_DO_NOT_DISTURB" = "开启勿扰";
-"SET_WEBHOOK" = "开启 Webhook";
 "FEATURES" = "功能";
 
 "EVENT_RECORDS" = "历史事件";
 "NO_EVENT_RECORD" = "没有历史事件";
 
 "NOTIFY_TITLE" = "通知";
+"NOTIFY_CHANNEL" = "通知渠道";
 "NOTIFY_NONE" = "不使用";
 "NOTIFY_PUSHOVER" = "Pushover";
 "NOTIFY_BARK" = "Bark";
@@ -56,33 +55,20 @@
 "EMPTY_BARK" = "Bark配置参数错误";
 "ERROR_CONFIG" = "配置文件出错，请检查配置参数是否正确";
 
-"DO_NOT_DISTURB_TITLE" = "勿扰";
-"DO_NOT_DISTURB_CYCLE" = "周期";
-"DO_NOT_DISTURB_TYPE" = "类型";
-
-"DO_NOT_DISTURB_CYCLE_MONDAY" = "周一";
-"DO_NOT_DISTURB_CYCLE_TUESDAY" = "周二";
-"DO_NOT_DISTURB_CYCLE_WEDNESDAY" = "周三";
-"DO_NOT_DISTURB_CYCLE_THURSDAY" = "周四";
-"DO_NOT_DISTURB_CYCLE_FRIDAY" = "周五";
-"DO_NOT_DISTURB_CYCLE_SATURDAY" = "周六";
-"DO_NOT_DISTURB_CYCLE_SUNDAY" = "周日";
-"DO_NOT_DISTURB_START" = "开始时间";
-"DO_NOT_DISTURB_END" = "结束时间";
-
 "GENERA_TITLE" = "通用";
 
 "CONFIG_INVALID" = "通知配置错误";
 "REQUEST_ERROR" = "请求发送通知错误";
 "UNHANDLED_ERROR" = "发生未知错误";
 
-
 "PROJECT_PAGE" = "项目主页";
 "SETTING_DROP_RECORD" = "清除历史记录";
 "SETTING_RECORD_NUMBER" = "当前有%D条记录";
-"SETTING_OPEN_DB_FILE" = "打开数据库文件夹";
-"SETTING_OPEN_SCRIPT_FILE" = "打开脚本文件夹";
-"SETTING_OPEN_LOG_FILE" = "打开日志文件夹";
+"DATABASE_FOLDER" = "数据库文件夹";
+"SCRIPT_FOLDER" = "脚本文件夹";
+"LOG_FOLDER" = "日志文件夹";
+"OPEN_FOLDER" = "打开";
+"OPEN_FOLDER_LABEL" = "打开%@";
 
 "EXPORT_CONFIG" = "导出配置";
 "IMPORT_CONFIG" = "导入配置";
@@ -115,20 +101,12 @@
 
 "CONFIGURATION_MANAGEMENT" = "配置管理";
 
-"WEBHOOK_TITLE" = "Webhook";
-"WEBHOOK_ENABLE" = "启用 Webhook";
 "WEBHOOK_URL" = "URL";
 "WEBHOOK_URL_PLACEHOLDER" = "https://your-webhook-endpoint.com/api/events";
 "WEBHOOK_TIMEOUT" = "超时";
 "WEBHOOK_TIMEOUT_UNIT" = "秒";
 "WEBHOOK_SYSTEM_INFO" = "系统信息";
 "WEBHOOK_INCLUDE_SYSTEM_INFO" = "在负载中包含系统信息";
-"WEBHOOK_EVENTS" = "触发事件";
-"WEBHOOK_TEST" = "发送测试 Webhook";
-"WEBHOOK_TEST_SUCCESS_TITLE" = "Webhook 测试成功";
-"WEBHOOK_TEST_SUCCESS_MESSAGE" = "Webhook 发送成功";
-"WEBHOOK_TEST_FAILED_TITLE" = "Webhook 测试失败";
-"WEBHOOK_TEST_FAILED_MESSAGE" = "Webhook 发送失败";
 
 "EVENT_PANEL_TITLE" = "事件";
 "EVENT_RECORDING" = "记录事件";
@@ -147,6 +125,8 @@
 "EVENT_CLEAR_CONFIRM_NO" = "取消";
 
 "KEEP_AWAKE" = "保持唤醒";
+"KEEP_AWAKE_ACTIVE" = "正在保持唤醒";
+"DND_ACTIVE" = "勿扰生效中";
 "KEEP_AWAKE_PERMANENT" = "永久";
 "KEEP_AWAKE_30_MIN" = "30分钟";
 "KEEP_AWAKE_1_HOUR" = "1小时";
@@ -168,3 +148,58 @@
 "KEEP_AWAKE_PROCESS_ID" = "进程号：%d";
 "KEEP_AWAKE_REMAINING" = "剩余时间：%@";
 "KEEP_AWAKE_INACTIVE" = "当前没有运行中的唤醒任务。";
+
+"DISMISS" = "关闭";
+"CANCEL" = "取消";
+"APPROVE_LOGIN" = "在系统设置中批准登录项";
+"LOGIN_FAILED" = "登录项更新失败，请检查系统设置。";
+"HISTORY_ERROR" = "无法访问历史记录，其他动作照常执行。";
+"DATABASE_FALLBACK" = "历史迁移失败，仍在使用原数据库。";
+"CONFIG_LOAD_FAILED" = "配置读取失败，原数据已保留。当前修改无法保存。";
+"CONFIG_SAVE_FAILED" = "配置保存失败，当前修改仅在本次运行中有效。";
+"SERVICE_RETIRED" = "ServerCat 已下线，通知服务已关闭。";
+"INCLUDE_CREDENTIALS" = "本次导出包含通知服务凭据";
+"PLAINTEXT_WARNING" = "导出文件将以明文保存凭据，能读取文件的人都可以使用这些凭据。继续导出吗？";
+"CONFIRM_IMPORT" = "替换当前设置？";
+"IMPORT_SETTINGS_ONLY" = "备份不含凭据。若 Bark 服务器发生变化，需要重新填写设备密钥。";
+"IMPORT_SERVICES" = "将覆盖以下服务的凭据：%@。切换 Bark 服务器会清除旧设备密钥。";
+"CREDENTIALS_REQUIRED" = "已导入设置，请补填已启用服务的凭据。";
+"OPEN_FAILED" = "无法打开文件夹，请确认目录存在。";
+"PUSHOVER_TOKEN" = "应用令牌";
+"PUSHOVER_USER" = "用户密钥";
+"PUSHOVER_DEVICE" = "设备（可选）";
+"BARK_SERVER" = "Bark 服务器";
+"BARK_KEY" = "设备密钥";
+"LOCAL_NOTIFICATIONS" = "本机通知";
+"LOCAL_NOTIFICATION_HINT" = "在本机显示错误提醒和导入导出结果。第三方推送不受影响。";
+"REQUEST_ACCESS" = "允许本机通知";
+"NOTIFICATIONS_DENIED" = "如需开启，请前往系统设置 → 通知 → HemuLock。";
+"NOTIFICATIONS_ALLOWED" = "已允许本机通知。";
+"PERMISSION_FAILED" = "无法申请通知权限。";
+"TEST_SUCCESS" = "服务已接受测试通知。";
+"WEBHOOK_TIMEOUT_SECONDS" = "超时（秒）";
+
+"DO_NOT_DISTURB_TITLE" = "勿扰";
+"SET_DO_NOT_DISTURB" = "启用勿扰";
+"DND_DESCRIPTION" = "按本地时间执行，重叠的规则同时生效。历史记录和手动测试不受影响。";
+"DND_RULES" = "勿扰规则";
+"DND_EMPTY" = "还没有规则。保存第一条规则后将自动启用勿扰。";
+"DND_ADD" = "添加规则";
+"DND_EDIT" = "编辑";
+"DND_EDIT_TITLE" = "编辑规则";
+"DND_SAVE" = "保存";
+"DND_DELETE" = "删除规则";
+"DND_DELETE_CONFIRM" = "删除这条勿扰规则？";
+"DND_REPEAT" = "重复";
+"DND_DAILY" = "每天";
+"DND_WEEKDAYS" = "周一至周五";
+"DND_WEEKEND" = "周六、周日";
+"DND_ALL_DAY" = "全天";
+"DND_START" = "开始时间";
+"DND_END" = "结束时间";
+"DND_END_NEXT" = "结束时间（次日）";
+"DND_NEXT_DAY" = "次日";
+"DND_ACTIONS" = "暂停以下动作";
+"DND_NOTIFICATION" = "事件通知";
+"DND_SCRIPT" = "执行脚本";
+"DND_INVALID" = "请选择星期和动作，并设置不同的起止时间或选择全天。";

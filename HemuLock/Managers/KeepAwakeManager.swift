@@ -5,19 +5,19 @@
 //  Created by hades on 2024/1/22.
 //
 
-import Combine
 import Foundation
 import Logging
+import Observation
 
-class KeepAwakeManager: ObservableObject {
+@Observable @MainActor
+final class KeepAwakeManager {
     static let shared = KeepAwakeManager()
     private let logger = LogManager.shared.logger(for: "KeepAwakeManager")
 
-    @Published private var process: Process?
-    @Published private(set) var activeDuration: KeepAwakeDuration?
-    @Published private(set) var activePreset: KeepAwakePreset?
-    @Published private(set) var endDate: Date?
-    private var deadlineTimer: Timer?
+    private var process: Process?
+    private(set) var activeOption: KeepAwakeOption?
+    private(set) var endDate: Date?
+    @ObservationIgnored private var deadlineTimer: Timer?
 
     private init() {}
 
@@ -48,22 +48,9 @@ class KeepAwakeManager: ObservableObject {
         return String(format: "KEEP_AWAKE_END_AT_FORMAT".localized, formatter.string(from: date))
     }
 
-    func start(duration: KeepAwakeDuration) {
-        let deadline = duration.seconds.map { Date().addingTimeInterval(TimeInterval($0)) }
-        let message = duration == .permanent
-            ? "KEEP_AWAKE_NOTIFY_PERMANENT".localized
-            : String(format: "KEEP_AWAKE_NOTIFY_TIMED".localized, duration.localizationKey.localized)
-        start(duration: duration, until: deadline, notification: message)
-    }
-
-    func start(until preset: KeepAwakePreset) {
-        let deadline = preset.deadline()
-        guard deadline > Date() else { return }
-        start(duration: nil, preset: preset, until: deadline, notification: preset.localizationKey.localized)
-    }
-
-    private func start(duration: KeepAwakeDuration?, preset: KeepAwakePreset? = nil, until deadline: Date?, notification: String) {
+    func start(_ option: KeepAwakeOption) {
         guard appState.appConfig.isKeepAwakeEnabled else { return }
+        let deadline = option.deadline
         if let deadline, deadline <= Date() { return }
         stop()
 
@@ -87,18 +74,17 @@ class KeepAwakeManager: ObservableObject {
         do {
             try p.run()
             process = p
-            activeDuration = duration
-            activePreset = preset
+            activeOption = option
             endDate = deadline
             if let deadline {
                 let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
-                    if Date() >= deadline { self?.stop() }
+                    if Date() >= deadline { MainActor.assumeIsolated { self?.stop() } }
                 }
                 deadlineTimer = timer
                 RunLoop.main.add(timer, forMode: .common)
             }
             logger.info("caffeinate started: pid=\(p.processIdentifier)")
-            sendNotify(message: notification)
+            sendNotify(message: option.notification)
         } catch {
             logger.error("Failed to start caffeinate: \(error)")
         }
@@ -107,17 +93,13 @@ class KeepAwakeManager: ObservableObject {
     private func sendNotify(message: String) {
         guard appState.appConfig.notifyType != Notify.none.tag && appState.appConfig.isNotifyForKeepAwake else { return }
 
-        var title = "NOTIFY_MESSAGE_TITLE".localized
-        if let deviceName = Host.current().localizedName {
-            title = deviceName + "NOTIFY_MESSAGE_TITLE_DEVICE".localized
-        }
-
-        do {
-            try _ = NotifyManager.shared.send(title: title, message: message)
-        } catch NotifyError.invalidConfig {
-            logger.error("Keep awake notify failed: invalid config")
-        } catch {
-            logger.error("Keep awake notify failed: \(error)")
+        let config = appState.appConfig
+        Task {
+            do {
+                try await NotifyManager.shared.send(.keepAwake(message), config: config)
+            } catch {
+                logger.error("Keep awake notification failed")
+            }
         }
     }
 
@@ -127,12 +109,10 @@ class KeepAwakeManager: ObservableObject {
         if let p = process, p.isRunning {
             let pid = p.processIdentifier
             p.terminate()
-            p.waitUntilExit()
-            logger.info("caffeinate stopped: pid=\(pid)")
+            logger.info("Stopping caffeinate: pid=\(pid)")
         }
         process = nil
-        activeDuration = nil
-        activePreset = nil
+        activeOption = nil
         endDate = nil
     }
 }

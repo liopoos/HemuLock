@@ -5,140 +5,76 @@
 //  Created by hades on 2024/1/20.
 //
 
-import AppKit
 import Foundation
 import SQLite
-typealias Expression = SQLite.Expression
 
-class RecordRepository {
+struct RecordStatistics {
+    var today = 0
+    var lastThreeDays = 0
+    var total = 0
+}
+
+actor RecordRepository {
     static let shared = RecordRepository()
 
-    let id = Expression<Int>("id")
-    let event = Expression<String>("event")
-    let isNotify = Expression<Bool>("is_notify")
-    let time = Expression<Date>("time")
+    private let id = SQLite.Expression<Int>("id")
+    private let event = SQLite.Expression<String>("event")
+    private let isNotify = SQLite.Expression<Bool>("is_notify")
+    private let time = SQLite.Expression<Date>("time")
+    private let table = Table("record")
+    private var storage: SQLiteManager?
 
-    let dbManager: SQLiteManager
-    let db: Connection
-    let table: Table
+    func databaseDirectory() throws -> URL { try open().directory }
 
-    init() {
-        do {
-            dbManager = try SQLiteManager()
-            db = dbManager.database
-            table = Table("record")
-            
-            // Attempt create table.
-            try db.run(table.create(ifNotExists: true) { builder in
-                builder.column(id, primaryKey: .autoincrement)
-                builder.column(event)
-                builder.column(isNotify)
-                builder.column(time)
-            })
-        } catch {
-            fatalError("Failed to initialize RecordRepository: \(error.localizedDescription)")
+    func usingLegacyDatabase() throws -> Bool { try open().usingLegacyDatabase }
+
+    private func open() throws -> SQLiteManager {
+        if let storage { return storage }
+        let manager = try SQLiteManager()
+        try manager.database.run(table.create(ifNotExists: true) { builder in
+            builder.column(id, primaryKey: .autoincrement)
+            builder.column(event)
+            builder.column(isNotify)
+            builder.column(time)
+        })
+        storage = manager
+        return manager
+    }
+
+    func insert(_ value: Event, at timestamp: Date) throws {
+        // The legacy schema requires this column. It is not a delivery receipt.
+        try open().database.run(table.insert(event <- value.rawValue, isNotify <- false, time <- timestamp))
+    }
+
+    func recent() throws -> [Record] {
+        try records(table.order(time.desc, id.desc).limit(12))
+    }
+
+    func records(on date: Date) throws -> [Record] {
+        let day = Calendar.current.dateInterval(of: .day, for: date)!
+        return try records(table.filter(time >= day.start && time < day.end).order(time.desc, id.desc))
+    }
+
+    private func records(_ query: Table) throws -> [Record] {
+        try open().database.prepare(query).map { row in
+            Record(id: try row.get(id), event: try row.get(event),
+                   isNotify: try row.get(isNotify), time: try row.get(time))
         }
     }
-    
-    /**
-     Helper method to convert SQLite row to Record model.
-     */
-    private func buildRecord(from row: Row) throws -> Record {
-        return Record(
-            id: try row.get(id),
-            event: try row.get(event),
-            isNotify: try row.get(isNotify),
-            time: try row.get(time)
+
+    func statistics(now: Date = Date()) throws -> RecordStatistics {
+        let db = try open().database
+        let calendar = Calendar.current
+        let day = calendar.dateInterval(of: .day, for: now)!
+        let start = calendar.date(byAdding: .day, value: -2, to: day.start)!
+        return try RecordStatistics(
+            today: db.scalar(table.filter(time >= day.start && time < day.end).count),
+            lastThreeDays: db.scalar(table.filter(time >= start && time < day.end).count),
+            total: db.scalar(table.count)
         )
     }
 
-    /**
-     Get record list from db.
-     */
-    func getRecords(limit: Int = 0) -> [Record] {
-        var list: [Record] = []
-        do {
-            let query = limit > 0 ? table.limit(limit) : table
-            let records = try db.prepare(query.order(time.desc))
-            for record in records {
-                list.append(try buildRecord(from: record))
-            }
-        } catch { return list }
-
-        return list
-    }
-    
-    /**
-     Get record list from db filtered by date range.
-     */
-    func getRecords(from startDate: Date, limit: Int = 0) -> [Record] {
-        var list: [Record] = []
-        do {
-            var query = table.filter(time >= startDate)
-            if limit > 0 {
-                query = query.limit(limit)
-            }
-            let records = try db.prepare(query.order(time.desc))
-            for record in records {
-                list.append(try buildRecord(from: record))
-            }
-        } catch { return list }
-
-        return list
-    }
-
-    /**
-     Get record count number.
-     */
-    func getRecordCount() -> Int {
-        if let count = try? db.scalar(table.count) {
-            return count
-        }
-
-        return 0
-    }
-    
-    /**
-     Get record count for a specific event type.
-     */
-    func getRecordCount(forEvent eventName: String) -> Int {
-        if let count = try? db.scalar(table.filter(event == eventName).count) {
-            return count
-        }
-        
-        return 0
-    }
-    
-    /**
-     Get record count from a specific date.
-     */
-    func getRecordCount(from startDate: Date) -> Int {
-        if let count = try? db.scalar(table.filter(time >= startDate).count) {
-            return count
-        }
-        
-        return 0
-    }
-
-    /**
-     Add record to db.
-     */
-    func insertRecord(record: Record) -> Bool {
-        do {
-            try db.run(table.insert(event <- record.event, isNotify <- record.isNotify, time <- record.time))
-        } catch { return false }
-
-        return true
-    }
-
-    /**
-     Delete record in table.
-     */
-    func dropRecord() -> Bool {
-        do {
-            try db.run(table.delete())
-        } catch { return false }
-
-        return true
+    func clear() throws {
+        try open().database.run(table.delete())
     }
 }

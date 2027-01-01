@@ -12,15 +12,15 @@
 "SET_SCRIPT" = "Enable Script";
 "SET_NOTIFY" = "Notify";
 "SET_EVENT" = "Event";
+"RECORD_EVENT" = "Record Events";
 "LAUNCH_AT_LOGIN" = "Launch at Login";
 "SET_PREFERENCES" = "Preferences...";
-"SET_DO_NOT_DISTURB" = "Enable Do Not Disturb";
-"SET_WEBHOOK" = "Enable Webhook";
 "FEATURES" = "Features";
 "EVENT_RECORDS" = "Event Records";
 "NO_EVENT_RECORD" = "No Event Record";
 
 "NOTIFY_TITLE" = "Notify";
+"NOTIFY_CHANNEL" = "Notification Channel";
 "NOTIFY_NONE" = "None";
 "NOTIFY_PUSHOVER" = "Pushover";
 "NOTIFY_BARK" = "Bark";
@@ -53,20 +53,6 @@
 "EMPTY_BARK" = "Bark Configuration Parameters Error";
 "ERROR_CONFIG" = "Configuration File Error, Please Check if the Configuration Parameters are Correct";
 
-"DO_NOT_DISTURB_TITLE" = "Do Not Disturb";
-"DO_NOT_DISTURB_CYCLE" = "Cycle";
-"DO_NOT_DISTURB_TYPE" = "Type";
-
-"DO_NOT_DISTURB_CYCLE_MONDAY" = "Monday";
-"DO_NOT_DISTURB_CYCLE_TUESDAY" = "Tuesday";
-"DO_NOT_DISTURB_CYCLE_WEDNESDAY" = "Wednesday";
-"DO_NOT_DISTURB_CYCLE_THURSDAY" = "Thursday";
-"DO_NOT_DISTURB_CYCLE_FRIDAY" = "Friday";
-"DO_NOT_DISTURB_CYCLE_SATURDAY" = "Saturday";
-"DO_NOT_DISTURB_CYCLE_SUNDAY" = "Sunday";
-"DO_NOT_DISTURB_START" = "Start Time";
-"DO_NOT_DISTURB_END" = "End Time";
-
 "GENERA_TITLE" = "General";
 
 "CONFIG_INVALID" = "Notification Configuration Error";
@@ -76,9 +62,11 @@
 "PROJECT_PAGE" = "Project";
 "SETTING_DROP_RECORD" = "Clear All Record";
 "SETTING_RECORD_NUMBER" = "Record Number: %D";
-"SETTING_OPEN_DB_FILE" = "Open DB folder";
-"SETTING_OPEN_SCRIPT_FILE" = "Open Script folder";
-"SETTING_OPEN_LOG_FILE" = "Open Log folder";
+"DATABASE_FOLDER" = "Database Folder";
+"SCRIPT_FOLDER" = "Scripts Folder";
+"LOG_FOLDER" = "Logs Folder";
+"OPEN_FOLDER" = "Open";
+"OPEN_FOLDER_LABEL" = "Open %@";
 
 "EXPORT_CONFIG" = "Export Config";
 "IMPORT_CONFIG" = "Import Config";
@@ -111,20 +99,12 @@
 
 "CONFIGURATION_MANAGEMENT" = "Configuration Management";
 
-"WEBHOOK_TITLE" = "Webhook";
-"WEBHOOK_ENABLE" = "Enable Webhook";
 "WEBHOOK_URL" = "URL";
 "WEBHOOK_URL_PLACEHOLDER" = "https://your-webhook-endpoint.com/api/events";
 "WEBHOOK_TIMEOUT" = "Timeout";
 "WEBHOOK_TIMEOUT_UNIT" = "seconds";
 "WEBHOOK_SYSTEM_INFO" = "System Info";
 "WEBHOOK_INCLUDE_SYSTEM_INFO" = "Include system information in payload";
-"WEBHOOK_EVENTS" = "Trigger Events";
-"WEBHOOK_TEST" = "Send Test Webhook";
-"WEBHOOK_TEST_SUCCESS_TITLE" = "Webhook Test Successful";
-"WEBHOOK_TEST_SUCCESS_MESSAGE" = "Webhook sent successfully";
-"WEBHOOK_TEST_FAILED_TITLE" = "Webhook Test Failed";
-"WEBHOOK_TEST_FAILED_MESSAGE" = "Failed to send webhook";
 
 "EVENT_PANEL_TITLE" = "Events";
 "EVENT_RECORDING" = "Event Recording";
@@ -143,6 +123,8 @@
 "EVENT_CLEAR_CONFIRM_NO" = "Cancel";
 
 "KEEP_AWAKE" = "Keep Awake";
+"KEEP_AWAKE_ACTIVE" = "Keep Awake is active";
+"DND_ACTIVE" = "Do Not Disturb is active";
 "KEEP_AWAKE_PERMANENT" = "Indefinitely";
 "KEEP_AWAKE_30_MIN" = "30 Minutes";
 "KEEP_AWAKE_1_HOUR" = "1 Hour";
@@ -164,3 +146,58 @@
 "KEEP_AWAKE_PROCESS_ID" = "Process ID: %d";
 "KEEP_AWAKE_REMAINING" = "Remaining: %@";
 "KEEP_AWAKE_INACTIVE" = "No Keep Awake session is running.";
+
+"DISMISS" = "Dismiss";
+"CANCEL" = "Cancel";
+"APPROVE_LOGIN" = "Review Login Items in System Settings";
+"LOGIN_FAILED" = "Could not update the login item. Check System Settings.";
+"HISTORY_ERROR" = "Event history is unavailable. Other actions are still active.";
+"DATABASE_FALLBACK" = "Migration failed. Still using the original history database.";
+"CONFIG_LOAD_FAILED" = "Could not load settings. Changes cannot be saved. Original data is intact.";
+"CONFIG_SAVE_FAILED" = "Could not save settings. Your changes are in memory only.";
+"SERVICE_RETIRED" = "ServerCat is no longer available. Notifications are off.";
+"INCLUDE_CREDENTIALS" = "Include notification credentials in this export";
+"PLAINTEXT_WARNING" = "Anyone who reads the exported file can use the plain-text credentials. Continue?";
+"CONFIRM_IMPORT" = "Replace current settings?";
+"IMPORT_SETTINGS_ONLY" = "This backup excludes credentials. Changing the Bark server requires a new device key.";
+"IMPORT_SERVICES" = "The backup can replace credentials for %@. Changing the Bark server clears its previous key.";
+"CREDENTIALS_REQUIRED" = "Settings imported. Enter the missing credentials for enabled services.";
+"OPEN_FAILED" = "Cannot open the folder. Check that it exists.";
+"PUSHOVER_TOKEN" = "Application token";
+"PUSHOVER_USER" = "User key";
+"PUSHOVER_DEVICE" = "Device (optional)";
+"BARK_SERVER" = "Bark server";
+"BARK_KEY" = "Device key";
+"LOCAL_NOTIFICATIONS" = "Mac notifications";
+"LOCAL_NOTIFICATION_HINT" = "Show local error alerts and import or export results. Remote notifications work independently.";
+"REQUEST_ACCESS" = "Allow notifications on this Mac";
+"NOTIFICATIONS_DENIED" = "To enable alerts, open System Settings → Notifications → HemuLock.";
+"NOTIFICATIONS_ALLOWED" = "Notifications are allowed.";
+"PERMISSION_FAILED" = "Could not request notification access.";
+"TEST_SUCCESS" = "The service accepted the test notification.";
+"WEBHOOK_TIMEOUT_SECONDS" = "Timeout (seconds)";
+
+"DO_NOT_DISTURB_TITLE" = "Do Not Disturb";
+"SET_DO_NOT_DISTURB" = "Enable Do Not Disturb";
+"DND_DESCRIPTION" = "Schedules use local time. Overlapping rules pause all actions selected by any matching rule. History and manual tests are unaffected.";
+"DND_RULES" = "Schedules";
+"DND_EMPTY" = "No schedules yet. Saving the first schedule turns on Do Not Disturb.";
+"DND_ADD" = "Add Schedule";
+"DND_EDIT" = "Edit";
+"DND_EDIT_TITLE" = "Edit Schedule";
+"DND_SAVE" = "Save";
+"DND_DELETE" = "Delete Schedule";
+"DND_DELETE_CONFIRM" = "Delete this schedule?";
+"DND_REPEAT" = "Repeat";
+"DND_DAILY" = "Every Day";
+"DND_WEEKDAYS" = "Monday to Friday";
+"DND_WEEKEND" = "Weekends";
+"DND_ALL_DAY" = "All Day";
+"DND_START" = "Start";
+"DND_END" = "End";
+"DND_END_NEXT" = "End (next day)";
+"DND_NEXT_DAY" = "Next day";
+"DND_ACTIONS" = "Pause these actions";
+"DND_NOTIFICATION" = "Event notifications";
+"DND_SCRIPT" = "Scripts";
+"DND_INVALID" = "Pick days, actions and distinct times, or use All Day.";

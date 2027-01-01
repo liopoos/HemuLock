@@ -4,7 +4,7 @@
 //
 //  Created by hades on 2024/11/16.
 //
-import Cocoa
+import Foundation
 
 /**
  ScriptManager handles user script management and execution.
@@ -14,14 +14,14 @@ import Cocoa
  application's designated scripts directory (~/Library/Application Scripts/com.cyberstack.HemuLock/)
  as required by macOS sandboxing.
  */
-class ScriptManager {
+final class ScriptManager {
     static let shared = ScriptManager()
 
     /// The application scripts directory
     private let path: URL
     
     /// The user's script file location
-    private lazy var file: URL = { path.appendingPathComponent("script") }()
+    private var file: URL { path.appendingPathComponent("script") }
 
     /**
      Initialize the script manager and locate the application's scripts directory.
@@ -48,12 +48,26 @@ class ScriptManager {
         return path
     }
     
-    /**
-     Get the user's script file path.
-     
-     - Returns: The URL of the script file (path/script)
-     */
-    func getFile() -> URL {
-        return file
+    func run(_ event: Event) async throws {
+        guard FileManager.default.fileExists(atPath: file.path) else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/bash")
+        process.arguments = [file.path, event.rawValue]
+        let status = try await withCheckedThrowingContinuation { continuation in
+            process.terminationHandler = { continuation.resume(returning: $0.terminationStatus) }
+            do {
+                try process.run()
+            } catch {
+                process.terminationHandler = nil
+                continuation.resume(throwing: error)
+            }
+        }
+        if status != 0 { throw ScriptError(errorCode: Int(status)) }
+    }
+
+    private struct ScriptError: CustomNSError {
+        let errorCode: Int
     }
 }

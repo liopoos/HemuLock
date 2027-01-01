@@ -11,6 +11,7 @@ enum Notify: Int, CaseIterable, Codable {
     case none = 0
     case pushover = 1
     case bark = 3
+    case webhook = 4
 
     var tag: Int {
         return rawValue
@@ -24,6 +25,8 @@ enum Notify: Int, CaseIterable, Codable {
             return "NOTIFY_PUSHOVER".localized
         case .bark:
             return "NOTIFY_BARK".localized
+        case .webhook:
+            return "NOTIFY_WEBHOOK".localized
         }
     }
 }
