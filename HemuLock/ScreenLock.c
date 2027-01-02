@@ -1,13 +1,12 @@
 //
-//  sleep.c
-//  hemu
+//  ScreenLock.c
+//  HemuLock
 //
 //  Created by hades on 2021/4/1.
 //
 
-#include "sleep.h"
+#include "ScreenLock.h"
 #include <dlfcn.h>
-#include <IOKit/pwr_mgt/IOPMLib.h>
 
 // Resolve the private login framework only on demand so its absence cannot prevent launch.
 int lockScreenNow(void)
@@ -18,14 +17,4 @@ int lockScreenNow(void)
     int result = lockScreen ? lockScreen() : -2;
     dlclose(login);
     return result;
-}
-
-void sleepNow(void)
-{
-    io_connect_t fb = IOPMFindPowerManagement(MACH_PORT_NULL);
-    if (fb != MACH_PORT_NULL)
-    {
-        IOPMSleepSystem(fb);
-        IOServiceClose(fb);
-    }
 }

@@ -7,10 +7,12 @@
 
 import AppKit
 import Foundation
+import Logging
 
 @MainActor
 final class MenuController: NSObject, NSMenuDelegate {
     private static let deviceLimit = 12
+    private let logger = LogManager.shared.logger(for: "MenuController")
     let mainMenu = NSMenu()
     private lazy var settings = SettingsWindowController()
 
@@ -308,8 +310,14 @@ final class MenuController: NSObject, NSMenuDelegate {
     // MARK: - Menu actions
 
     @objc func lockNow() {
-        // The existing Lock Now command requests system sleep.
-        sleepNow()
+        let result = lockScreenNow()
+        guard result != 0 else { return }
+
+        logger.error("Screen lock request failed, code=\(result)")
+        let alert = NSAlert()
+        alert.messageText = "LOCK_FAILED".localized
+        NSApp.activate()
+        alert.runModal()
     }
 
     @objc func runScreenSaver() {

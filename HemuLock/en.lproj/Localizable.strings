@@ -226,7 +226,7 @@
 "AUTO_LOCK_WAITING" = "Waiting for device to come closer…";
 "AUTO_LOCK_NEARBY" = "Device nearby. Monitoring signal.";
 "AUTO_LOCK_WEAK" = "Weak signal. Lock pending.";
-"AUTO_LOCK_FAILED" = "Lock failed. Check the logs.";
+"LOCK_FAILED" = "Lock failed. Check the logs.";
 "BLE_SCANNING" = "Scanning for devices…";
 "BLE_STARTING" = "Starting Bluetooth…";
 "BLE_ENABLE" = "Turn on Auto Lock to scan for devices.";

@@ -55,7 +55,7 @@
 		28B2441B2614624F00367F57 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 28B2441D2614624F00367F57 /* Localizable.strings */; };
 		B1EA00000000000000000008 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = B1EA00000000000000000007 /* InfoPlist.strings */; };
 		28B2442D2615645000367F57 /* NotifyConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28B2442C2615645000367F57 /* NotifyConfig.swift */; };
-		28B244342615B22B00367F57 /* sleep.c in Sources */ = {isa = PBXBuildFile; fileRef = 28B244332615B22B00367F57 /* sleep.c */; };
+		28B244342615B22B00367F57 /* ScreenLock.c in Sources */ = {isa = PBXBuildFile; fileRef = 28B244332615B22B00367F57 /* ScreenLock.c */; };
 		28B2443E2615D75400367F57 /* Event.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28B2443D2615D75400367F57 /* Event.swift */; };
 /* End PBXBuildFile section */
 
@@ -125,8 +125,8 @@
 		B1EA0000000000000000000A /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		28B2442C2615645000367F57 /* NotifyConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotifyConfig.swift; sourceTree = "<group>"; };
 		28B244312615B22A00367F57 /* HemuLock-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "HemuLock-Bridging-Header.h"; sourceTree = "<group>"; };
-		28B244322615B22B00367F57 /* sleep.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = sleep.h; sourceTree = "<group>"; };
-		28B244332615B22B00367F57 /* sleep.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = sleep.c; sourceTree = "<group>"; };
+		28B244322615B22B00367F57 /* ScreenLock.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ScreenLock.h; sourceTree = "<group>"; };
+		28B244332615B22B00367F57 /* ScreenLock.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ScreenLock.c; sourceTree = "<group>"; };
 		28B2443D2615D75400367F57 /* Event.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Event.swift; sourceTree = "<group>"; };
 		28F56D8D261C328B00B0D3B6 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Main.strings"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -262,8 +262,8 @@
 				28B243E926145BAD00367F57 /* HemuLock.entitlements */,
 				28B2441D2614624F00367F57 /* Localizable.strings */,
 				B1EA00000000000000000007 /* InfoPlist.strings */,
-				28B244322615B22B00367F57 /* sleep.h */,
-				28B244332615B22B00367F57 /* sleep.c */,
+				28B244322615B22B00367F57 /* ScreenLock.h */,
+				28B244332615B22B00367F57 /* ScreenLock.c */,
 				28B243E826145BAD00367F57 /* Info.plist */,
 				28B244312615B22A00367F57 /* HemuLock-Bridging-Header.h */,
 			);
@@ -420,7 +420,7 @@
 				2889817A2B5B59E00078834D /* NotifyPaneView.swift in Sources */,
 				280581012F07F3F0003501F0 /* FileLogHandler.swift in Sources */,
 				2885B3BA2F06CDE600EAA2F9 /* WebhookPanelView.swift in Sources */,
-				28B244342615B22B00367F57 /* sleep.c in Sources */,
+				28B244342615B22B00367F57 /* ScreenLock.c in Sources */,
 				2834B5FA2B5A245000708FB1 /* AppStateContainer.swift in Sources */,
 				28B243E026145BAA00367F57 /* AppDelegate.swift in Sources */,
 				2834B6022B5A474E00708FB1 /* DefaultsManager.swift in Sources */,

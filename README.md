@@ -168,7 +168,7 @@ An amber dot appears on the menu bar lock while a schedule is in effect. The Kee
 - Every settings export includes the full Webhook URL. Check the URL for tokens and query parameters before sharing a backup.
 - Notification credentials are stored in the app’s sandbox under Application Support, in `Credentials/credentials.json`. The file is owner-readable and writable and contains plain text. Exports omit credentials by default. Protect backups that include them.
 - Local notification permission is optional and independent of remote push services. Login item status comes from macOS.
-- Lock Now still requests system sleep. macOS determines whether a password is required on wake.
+- Lock Now and Bluetooth Auto Lock both lock the screen without requesting system sleep.
 
 ## Event handling
 

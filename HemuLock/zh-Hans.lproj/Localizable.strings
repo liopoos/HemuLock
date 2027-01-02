@@ -228,7 +228,7 @@
 "AUTO_LOCK_WAITING" = "等待设备靠近…";
 "AUTO_LOCK_NEARBY" = "设备在附近，正在监测。";
 "AUTO_LOCK_WEAK" = "信号弱，等待锁定。";
-"AUTO_LOCK_FAILED" = "锁屏失败，请查看日志。";
+"LOCK_FAILED" = "锁屏失败，请查看日志。";
 "BLE_SCANNING" = "正在扫描附近设备…";
 "BLE_STARTING" = "正在启动蓝牙…";
 "BLE_ENABLE" = "开启自动锁定后可扫描设备。";

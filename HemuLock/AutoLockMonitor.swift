@@ -56,7 +56,7 @@ final class AutoLockMonitor: NSObject, @preconcurrency CBCentralManagerDelegate 
     }
 
     var status: String {
-        if lockFailed { return "AUTO_LOCK_FAILED".localized }
+        if lockFailed { return "LOCK_FAILED".localized }
         guard config.isEnabled else { return "AUTO_LOCK_OFF".localized }
         guard config.device != nil else { return "AUTO_LOCK_CHOOSE".localized }
         switch proximity.state {
