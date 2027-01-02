@@ -218,6 +218,12 @@
 "SELECT_DEVICE" = "选择设备";
 "VIEW_ALL_DEVICES" = "查看全部设备…";
 "AUTO_LOCK_DEVICE" = "已选设备";
+"AUTO_LOCK_MODE" = "监测模式";
+"AUTO_LOCK_ACTIVE" = "主动连接";
+"AUTO_LOCK_PASSIVE" = "被动扫描";
+"BLE_CONNECTING" = "正在连接…";
+"BLE_CONNECTED" = "已连接";
+"BLE_FALLBACK" = "已回退到被动扫描";
 "AUTO_LOCK_CLEAR" = "取消选择";
 "AUTO_LOCK_THRESHOLD" = "信号阈值";
 "AUTO_LOCK_WEAK_DELAY" = "弱信号锁定延迟";

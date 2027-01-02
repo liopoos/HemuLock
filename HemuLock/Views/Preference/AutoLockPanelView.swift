@@ -17,14 +17,25 @@ struct AutoLockPanelView: View {
         Form {
             Section {
                 Toggle("AUTO_LOCK".localized, isOn: $state.isAutoLockEnabled)
+                Picker("AUTO_LOCK_MODE".localized, selection: $state.appConfig.autoLock.mode) {
+                    Text("AUTO_LOCK_ACTIVE".localized).tag(AutoLockConfig.Mode.active)
+                    Text("AUTO_LOCK_PASSIVE".localized).tag(AutoLockConfig.Mode.passive)
+                }
+                .pickerStyle(.segmented)
                 if let selected = config.device {
                     LabeledContent("AUTO_LOCK_DEVICE".localized) {
                         Text(verbatim: selected.title).lineLimit(1).truncationMode(.middle)
                         Button("AUTO_LOCK_CLEAR".localized) { state.appConfig.autoLock.device = nil }
                     }
                 }
-                Text(monitor.status)
-                    .foregroundStyle(monitor.lockFailed ? Color.red : Color.secondary)
+                HStack {
+                    Text(monitor.status)
+                        .foregroundStyle(monitor.lockFailed ? Color.red : Color.secondary)
+                    Spacer()
+                    if let connection = monitor.connectionStatus {
+                        Text(connection).foregroundStyle(.secondary)
+                    }
+                }
             }
 
             Section {

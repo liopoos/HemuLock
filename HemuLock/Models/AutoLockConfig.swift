@@ -8,10 +8,15 @@
 import Foundation
 
 struct AutoLockConfig: Codable, Equatable, Sendable {
+    enum Mode: String, Codable, Sendable {
+        case active, passive
+    }
+
     static let thresholds = -100 ... -40
     static let timingRange = 1...600
 
     var isEnabled = false
+    var mode = Mode.active
     var device: BluetoothDevice?
     var threshold = -80
     var weakDelay = 5
@@ -22,6 +27,7 @@ extension AutoLockConfig {
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         isEnabled = try values.decode(Bool.self, forKey: .isEnabled)
+        mode = try values.decodeIfPresent(Mode.self, forKey: .mode) ?? mode
         device = try values.decodeIfPresent(BluetoothDevice.self, forKey: .device)
         threshold = try values.decode(Int.self, forKey: .threshold)
         weakDelay = try values.decodeIfPresent(Int.self, forKey: .weakDelay) ?? weakDelay

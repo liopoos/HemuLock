@@ -27,7 +27,7 @@
 	<key>LSMultipleInstancesProhibited</key>
 	<true/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>HemuLock scans for nearby Bluetooth devices to lock your Mac when the selected device moves away.</string>
+	<string>HemuLock scans for nearby Bluetooth devices and can connect to the selected device to lock your Mac when you move away.</string>
 	<key>NSMainStoryboardFile</key>
 	<string>Main</string>
 	<key>NSPrincipalClass</key>

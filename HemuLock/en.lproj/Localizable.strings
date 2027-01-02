@@ -216,6 +216,12 @@
 "SELECT_DEVICE" = "Select Device";
 "VIEW_ALL_DEVICES" = "View All Devices…";
 "AUTO_LOCK_DEVICE" = "Selected Device";
+"AUTO_LOCK_MODE" = "Monitoring Mode";
+"AUTO_LOCK_ACTIVE" = "Active Connection";
+"AUTO_LOCK_PASSIVE" = "Passive Scan";
+"BLE_CONNECTING" = "Connecting…";
+"BLE_CONNECTED" = "Connected";
+"BLE_FALLBACK" = "Using passive scan";
 "AUTO_LOCK_CLEAR" = "Deselect";
 "AUTO_LOCK_THRESHOLD" = "Signal Threshold";
 "AUTO_LOCK_WEAK_DELAY" = "Weak Signal Lock Delay";

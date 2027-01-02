@@ -43,9 +43,14 @@ sudo codesign --force --deep --sign - /Applications/HemuLock.app/
 2. Under **Select Device**, choose a Bluetooth LE device with regular advertisements and a stable identifier. Use the short ID and live signal strength to tell devices with the same name apart.
 3. Check the signal at your desk and adjust the threshold if needed. The default is −80 dBm. A reading of −65 dBm is stronger. Lower the threshold if your Mac locks while you are still at your desk.
 
-HemuLock passively listens for advertisements and averages up to five recent readings. Once the device reaches the threshold, your Mac locks by default after five seconds of sustained weak readings or 60 seconds without a signal. Set each duration independently in **Preferences → Auto Lock** (1–600 seconds). Recovery cancels a pending lock. Monitoring pauses when Bluetooth is off. After unlocking, the device must come near again before another lock can occur. HemuLock never unlocks your Mac.
+Choose a monitoring mode in **Preferences → Auto Lock → Monitoring Mode**.
 
-A device that stops advertising or changes identifiers can trigger a signal-loss lock. Search for `AutoLockMonitor` in **Preferences → General → Logs Folder** to troubleshoot. Exported settings include the selected device’s name and identifier.
+- **Active Connection (default)** keeps listening for advertisements while connecting to the selected device, then normally reads its signal strength every two seconds. HemuLock falls back to passive scanning if the device does not accept connections, a connection or read fails, the device disconnects, or a connection or read takes more than 10 seconds. It retries on the next advertisement after 30 seconds.
+- **Passive Scan** only listens for advertisements. Use this mode if an active connection interferes with other Bluetooth devices.
+
+Both modes average up to five recent readings. Once the device reaches the threshold, your Mac locks by default after five seconds of sustained weak readings or 60 seconds without a signal. Set each duration independently in **Preferences → Auto Lock** (1–600 seconds). Recovery cancels a pending lock. Monitoring pauses when Bluetooth is off. After unlocking, the device must come near again before another lock can occur. HemuLock never unlocks your Mac.
+
+During passive scanning, a device that stops advertising or changes identifiers can trigger a signal-loss lock. Search for `AutoLockMonitor` in **Preferences → General → Logs Folder** to troubleshoot. Exported settings include the selected device’s name and identifier.
 
 ## Events
 
