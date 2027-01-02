@@ -166,7 +166,7 @@
 "CONFIG_LOAD_FAILED" = "Could not load settings. Changes cannot be saved. Original data is intact.";
 "CONFIG_SAVE_FAILED" = "Could not save settings. Your changes are in memory only.";
 "SERVICE_RETIRED" = "ServerCat is no longer available. Notifications are off.";
-"INCLUDE_CREDENTIALS" = "Include notification credentials in this export";
+"INCLUDE_CREDENTIALS" = "Include notification credentials and the access token in this export";
 "PLAINTEXT_WARNING" = "Anyone who reads the exported file can use the plain-text credentials. Continue?";
 "CONFIRM_IMPORT" = "Replace current settings?";
 "IMPORT_SETTINGS_ONLY" = "This backup excludes credentials. Changing the Bark server requires a new device key.";
@@ -241,3 +241,27 @@
 "BLE_OFF" = "Turn on Bluetooth.";
 "BLE_UNSUPPORTED" = "This Mac does not support Bluetooth LE.";
 "BLE_NOT_SEEN" = "Not detected";
+
+"ACCESS_TITLE" = "Access";
+"ACCESS_ENABLE" = "Enable HTTP API";
+"ACCESS_STATUS" = "Service status";
+"ACCESS_STOPPED" = "Off";
+"ACCESS_STARTING" = "Starting…";
+"ACCESS_RUNNING" = "Running";
+"ACCESS_FAILED" = "Could not start. Check the port and enable the API again.";
+"ACCESS_PORT_IN_USE" = "Port in use. Choose a different port.";
+"ACCESS_PORT" = "Listening port";
+"ACCESS_INVALID_PORT" = "Enter a port between 1 and 65535.";
+"ACCESS_APPLY" = "Apply";
+"ACCESS_LAN" = "Allow LAN access";
+"ACCESS_TOKEN" = "Access token";
+"ACCESS_GENERATE_HINT" = "Generated when first enabled";
+"ACCESS_COPY" = "Copy";
+"ACCESS_RESET" = "Regenerate";
+"ACCESS_RESET_CONFIRM" = "Regenerate the access token? The old token will stop working immediately.";
+"ACCESS_ENDPOINTS" = "Read-only endpoints";
+"ACCESS_LOCAL_ADDRESS" = "Local address";
+"ACCESS_LAN_ADDRESS" = "LAN address";
+"ACCESS_NO_LAN_IP" = "No LAN IPv4 address available";
+"ACCESS_SYSTEM_STATUS" = "Current status";
+"ACCESS_INFO" = "Device information";

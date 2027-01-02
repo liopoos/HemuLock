@@ -95,6 +95,23 @@ HemuLock supports sending HTTP POST webhooks to a custom URL when events are tri
 
 Select Webhook in **Preferences → Notify**. Like other notification channels, Webhook sends only the system events selected in **Events**. Keep Awake and manual tests send `KEEP_AWAKE` and `TEST` respectively, with a `message` field.
 
+## Access
+
+Toggle the HTTP API in **Settings → Access** or **Features → Access** in the menu bar. The service is off by default and generates an access token on first use. It listens only on `127.0.0.1:8535` by default. If the port is busy, enter another port in Settings and click **Apply**.
+
+Copy the token into the `TOKEN` environment variable to query the two read-only endpoints.
+
+```sh
+curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8535/api/v1/status
+curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8535/api/v1/info
+```
+
+- `/api/v1/status` returns `hostname`, the current session’s lock state (`locked`), `lockedAt`, HemuLock’s active Keep Awake state (`keepAwake`), and the query time (`timestamp`). Times use ISO 8601. An unavailable session returns `locked: null`. If unlocked or HemuLock did not observe the lock event during this run, `lockedAt` is `null`.
+- `/api/v1/info` returns `hostname`, `osVersion`, and HemuLock’s `appVersion`.
+- Both endpoints return `401` for a missing or invalid bearer token. Regenerating the token immediately revokes the previous one. Regular exports omit the token. Enable the service again after importing settings.
+
+With **Allow LAN access** enabled, devices on the same network can replace `127.0.0.1` with the displayed LAN IPv4 address. HTTP sends tokens and data in plain text. Use only on trusted networks and keep the port off the public internet. If the Mac is asleep or offline, or HemuLock has quit, a failed query leaves the lock state unknown.
+
 ## Script
 
 When **Execute Script** is enabled, HemuLock runs the following file for selected events.
@@ -171,7 +188,7 @@ An amber dot appears on the menu bar lock while a schedule is in effect. The Kee
 - Legacy Do Not Disturb schedules are skipped. Add schedules in Preferences → Do Not Disturb.
 - On first launch, the app migrates preferences and history. Scripts stay in place. The menu shows the latest 12 records.
 - Every settings export includes the full Webhook URL. Check the URL for tokens and query parameters before sharing a backup.
-- Notification credentials are stored in the app’s sandbox under Application Support, in `Credentials/credentials.json`. The file is owner-readable and writable and contains plain text. Exports omit credentials by default. Protect backups that include them.
+- Notification credentials and the access token are stored in the app’s sandbox under Application Support, in `Credentials/credentials.json`. The file is owner-readable and writable and contains plain text. Exports omit credentials by default. Protect backups that include them.
 - Local notification permission is optional and independent of remote push services. Login item status comes from macOS.
 - Lock Now and Bluetooth Auto Lock both lock the screen without requesting system sleep.
 

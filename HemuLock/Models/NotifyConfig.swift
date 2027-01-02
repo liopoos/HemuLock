@@ -56,11 +56,13 @@ struct ServiceCredentials: Codable, Equatable {
     var pushoverUser: String?
     var barkKey: String?
     var serverCatKey: String?
+    var accessToken: UUID?
 
     mutating func merge(_ incoming: Self) {
         pushoverToken = incoming.pushoverToken ?? pushoverToken
         pushoverUser = incoming.pushoverUser ?? pushoverUser
         barkKey = incoming.barkKey ?? barkKey
         serverCatKey = incoming.serverCatKey ?? serverCatKey
+        accessToken = incoming.accessToken ?? accessToken
     }
 }

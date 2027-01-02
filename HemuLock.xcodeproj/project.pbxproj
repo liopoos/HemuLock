@@ -17,6 +17,7 @@
 		281ED2A2261772060098DB79 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 281ED2A1261772060098DB79 /* PrivacyInfo.xcprivacy */; };
 		2834B5F62B5A0B3E00708FB1 /* EventObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2834B5F52B5A0B3E00708FB1 /* EventObserver.swift */; };
 		B1EA00000000000000000002 /* AutoLockMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1EA00000000000000000001 /* AutoLockMonitor.swift */; };
+		ACCE00000000000000000002 /* AccessServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCE00000000000000000001 /* AccessServer.swift */; };
 		DC0DE1100000000000000000 /* EventDispatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC0DE1000000000000000000 /* EventDispatcher.swift */; };
 		DC0DE0100000000000000000 /* EventActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC0DE0000000000000000000 /* EventActions.swift */; };
 		2834B5FA2B5A245000708FB1 /* AppStateContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2834B5F92B5A245000708FB1 /* AppStateContainer.swift */; };
@@ -36,6 +37,7 @@
 		2885B3B82F06CDDD00EAA2F9 /* WebhookConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2885B3B72F06CDDD00EAA2F9 /* WebhookConfig.swift */; };
 		2885B3BA2F06CDE600EAA2F9 /* WebhookPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2885B3B92F06CDE600EAA2F9 /* WebhookPanelView.swift */; };
 		2885B3BC2F06CDF100EAA2F9 /* WebhookAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2885B3BB2F06CDF100EAA2F9 /* WebhookAPI.swift */; };
+		ACCE00000000000000000004 /* AccessAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCE00000000000000000003 /* AccessAPI.swift */; };
 		288981772B5B59630078834D /* GeneraPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 288981762B5B59630078834D /* GeneraPanelView.swift */; };
 		2889817A2B5B59E00078834D /* NotifyPaneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 288981792B5B59E00078834D /* NotifyPaneView.swift */; };
 		2889817D2B5B75E50078834D /* SQLite in Frameworks */ = {isa = PBXBuildFile; productRef = 2889817C2B5B75E50078834D /* SQLite */; };
@@ -49,6 +51,7 @@
 		28AA0004CAFECAFE00DEAD01 /* KeepAwakeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28AA0003CAFECAFE00DEAD01 /* KeepAwakeManager.swift */; };
 		28AA0006CAFECAFE00DEAD01 /* KeepAwakePanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28AA0005CAFECAFE00DEAD01 /* KeepAwakePanelView.swift */; };
 		B1EA00000000000000000006 /* AutoLockPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1EA00000000000000000005 /* AutoLockPanelView.swift */; };
+		ACCE00000000000000000006 /* AccessPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCE00000000000000000005 /* AccessPanelView.swift */; };
 		28B243E026145BAA00367F57 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28B243DF26145BAA00367F57 /* AppDelegate.swift */; };
 		28B243E426145BAD00367F57 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 28B243E326145BAD00367F57 /* Assets.xcassets */; };
 		28B243E726145BAD00367F57 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 28B243E526145BAD00367F57 /* Main.storyboard */; };
@@ -82,6 +85,7 @@
 		281ED2A1261772060098DB79 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		2834B5F52B5A0B3E00708FB1 /* EventObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventObserver.swift; sourceTree = "<group>"; };
 		B1EA00000000000000000001 /* AutoLockMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoLockMonitor.swift; sourceTree = "<group>"; };
+		ACCE00000000000000000001 /* AccessServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessServer.swift; sourceTree = "<group>"; };
 		DC0DE1000000000000000000 /* EventDispatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventDispatcher.swift; sourceTree = "<group>"; };
 		DC0DE0000000000000000000 /* EventActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventActions.swift; sourceTree = "<group>"; };
 		2834B5F92B5A245000708FB1 /* AppStateContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateContainer.swift; sourceTree = "<group>"; };
@@ -101,6 +105,7 @@
 		2885B3B72F06CDDD00EAA2F9 /* WebhookConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebhookConfig.swift; sourceTree = "<group>"; };
 		2885B3B92F06CDE600EAA2F9 /* WebhookPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebhookPanelView.swift; sourceTree = "<group>"; };
 		2885B3BB2F06CDF100EAA2F9 /* WebhookAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebhookAPI.swift; sourceTree = "<group>"; };
+		ACCE00000000000000000003 /* AccessAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessAPI.swift; sourceTree = "<group>"; };
 		288981762B5B59630078834D /* GeneraPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneraPanelView.swift; sourceTree = "<group>"; };
 		288981792B5B59E00078834D /* NotifyPaneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotifyPaneView.swift; sourceTree = "<group>"; };
 		2889817E2B5B75F80078834D /* SQLiteManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteManager.swift; sourceTree = "<group>"; };
@@ -113,6 +118,7 @@
 		28AA0003CAFECAFE00DEAD01 /* KeepAwakeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepAwakeManager.swift; sourceTree = "<group>"; };
 		28AA0005CAFECAFE00DEAD01 /* KeepAwakePanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepAwakePanelView.swift; sourceTree = "<group>"; };
 		B1EA00000000000000000005 /* AutoLockPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoLockPanelView.swift; sourceTree = "<group>"; };
+		ACCE00000000000000000005 /* AccessPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessPanelView.swift; sourceTree = "<group>"; };
 		28B243DC26145BAA00367F57 /* HemuLock.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HemuLock.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		28B243DF26145BAA00367F57 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		28B243E326145BAD00367F57 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -193,6 +199,7 @@
 			children = (
 				28AA0005CAFECAFE00DEAD01 /* KeepAwakePanelView.swift */,
 				B1EA00000000000000000005 /* AutoLockPanelView.swift */,
+				ACCE00000000000000000005 /* AccessPanelView.swift */,
 				2889818F2B5E3ADE0078834D /* DoNotDisturbPanelView.swift */,
 				280580F22F07C461003501F0 /* EventPanelView.swift */,
 				2885B3B92F06CDE600EAA2F9 /* WebhookPanelView.swift */,
@@ -215,6 +222,7 @@
 			isa = PBXGroup;
 			children = (
 				2885B3BB2F06CDF100EAA2F9 /* WebhookAPI.swift */,
+				ACCE00000000000000000003 /* AccessAPI.swift */,
 				2889818B2B5BBAFD0078834D /* NotifyAPI.swift */,
 			);
 			path = API;
@@ -253,6 +261,7 @@
 				28B243DF26145BAA00367F57 /* AppDelegate.swift */,
 				2834B5F52B5A0B3E00708FB1 /* EventObserver.swift */,
 				B1EA00000000000000000001 /* AutoLockMonitor.swift */,
+				ACCE00000000000000000001 /* AccessServer.swift */,
 				DC0DE1000000000000000000 /* EventDispatcher.swift */,
 				DC0DE0000000000000000000 /* EventActions.swift */,
 				2834B5F92B5A245000708FB1 /* AppStateContainer.swift */,
@@ -415,6 +424,7 @@
 				288981772B5B59630078834D /* GeneraPanelView.swift in Sources */,
 				2834B5F62B5A0B3E00708FB1 /* EventObserver.swift in Sources */,
 				B1EA00000000000000000002 /* AutoLockMonitor.swift in Sources */,
+				ACCE00000000000000000002 /* AccessServer.swift in Sources */,
 				DC0DE1100000000000000000 /* EventDispatcher.swift in Sources */,
 				DC0DE0100000000000000000 /* EventActions.swift in Sources */,
 				2889817A2B5B59E00078834D /* NotifyPaneView.swift in Sources */,
@@ -438,6 +448,7 @@
 				28B2443E2615D75400367F57 /* Event.swift in Sources */,
 				288981922B5E48A40078834D /* MenuItem.swift in Sources */,
 				2885B3BC2F06CDF100EAA2F9 /* WebhookAPI.swift in Sources */,
+				ACCE00000000000000000004 /* AccessAPI.swift in Sources */,
 				2834B6102B5A50EF00708FB1 /* DoNotDisturbConfig.swift in Sources */,
 				B1EA00000000000000000004 /* AutoLockConfig.swift in Sources */,
 				2885B3B82F06CDDD00EAA2F9 /* WebhookConfig.swift in Sources */,
@@ -449,6 +460,7 @@
 				28AA0004CAFECAFE00DEAD01 /* KeepAwakeManager.swift in Sources */,
 				28AA0006CAFECAFE00DEAD01 /* KeepAwakePanelView.swift in Sources */,
 				B1EA00000000000000000006 /* AutoLockPanelView.swift in Sources */,
+				ACCE00000000000000000006 /* AccessPanelView.swift in Sources */,
 				280D82352EF7C9AF00F161F2 /* HistoryPanelView.swift in Sources */,
 				28B2442D2615645000367F57 /* NotifyConfig.swift in Sources */,
 				280581032F07F406003501F0 /* LogManager.swift in Sources */,

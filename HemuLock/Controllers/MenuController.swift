@@ -99,6 +99,9 @@ final class MenuController: NSObject, NSMenuDelegate {
                                           action: #selector(toggleDoNotDisturb), keyEquivalent: "")
         subItem.tag = MenuItem.setDoNotDisturb.tag
 
+        featuresSubMenu.addItem(withTitle: "ACCESS_TITLE".localized, action: #selector(toggleAccess),
+                                keyEquivalent: "").tag = MenuItem.access.tag
+
         let featuresItem = mainMenu.addItem(withTitle: "FEATURES".localized, action: nil, keyEquivalent: "")
         featuresItem.tag = MenuItem.features.tag
         featuresItem.submenu = featuresSubMenu
@@ -236,6 +239,7 @@ final class MenuController: NSObject, NSMenuDelegate {
         }
 
         if let featuresItem = menu.item(withTag: MenuItem.features.tag), let featuresMenu = featuresItem.submenu {
+            featuresMenu.item(withTag: MenuItem.access.tag)?.state = appState.isAccessEnabled ? .on : .off
             if let item = featuresMenu.item(withTag: MenuItem.setDoNotDisturb.tag) {
                 item.isHidden = appState.appConfig.doNotDisturb.rules.isEmpty
                 item.state = appState.appConfig.doNotDisturb.isEnabled ? .on : .off
@@ -351,6 +355,7 @@ final class MenuController: NSObject, NSMenuDelegate {
     }
 
     @objc private func setScript() { appState.appConfig.isExecScript.toggle() }
+    @objc private func toggleAccess() { appState.isAccessEnabled.toggle() }
     @objc private func toggleAutoLock() { appState.isAutoLockEnabled.toggle() }
     @objc private func viewAllDevices() { settings.present(selecting: "AUTO_LOCK") }
     @objc private func selectDevice(_ item: NSMenuItem) {

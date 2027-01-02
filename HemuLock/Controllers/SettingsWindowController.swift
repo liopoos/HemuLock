@@ -20,6 +20,7 @@ final class SettingsWindowController: NSWindowController {
             Self.tab("KEEP_AWAKE_TAB", symbol: "sun.max", content: KeepAwakePanelView()),
             Self.tab("EVENT_PANEL_TITLE", symbol: "calendar.badge.clock", content: EventPanelView()),
             Self.tab("NOTIFY_TITLE", symbol: "bell", content: NotifyPanelView()),
+            Self.tab("ACCESS_TITLE", symbol: "network", content: AccessPanelView()),
             Self.tab("DO_NOT_DISTURB_TITLE", symbol: "moon", content: DoNotDisturbPanelView()),
             Self.tab("HISTORY_TITLE", symbol: "clock", content: HistoryPanelView())
         ]

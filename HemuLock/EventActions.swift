@@ -9,6 +9,9 @@ import Foundation
 
 extension EventDispatcher {
     static let standard = EventDispatcher(actions: [
+        EventAction("lockTime", events: [.systemLock, .systemUnLock], scope: .all) { context in
+            await appState.accessServer.recordLockTime(context.event == .systemLock ? context.date : nil)
+        },
         EventAction("autoLock", events: [.systemLock, .systemUnLock, .systemSleep, .systemWake],
                     scope: .all) { context in
             await appState.autoLock.handle(context.event)

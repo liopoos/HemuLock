@@ -168,7 +168,7 @@
 "CONFIG_LOAD_FAILED" = "配置读取失败，原数据已保留。当前修改无法保存。";
 "CONFIG_SAVE_FAILED" = "配置保存失败，当前修改仅在本次运行中有效。";
 "SERVICE_RETIRED" = "ServerCat 已下线，通知服务已关闭。";
-"INCLUDE_CREDENTIALS" = "本次导出包含通知服务凭据";
+"INCLUDE_CREDENTIALS" = "本次导出包含通知服务凭据和访问令牌";
 "PLAINTEXT_WARNING" = "导出文件将以明文保存凭据，能读取文件的人都可以使用这些凭据。继续导出吗？";
 "CONFIRM_IMPORT" = "替换当前设置？";
 "IMPORT_SETTINGS_ONLY" = "备份不含凭据。若 Bark 服务器发生变化，需要重新填写设备密钥。";
@@ -243,3 +243,27 @@
 "BLE_OFF" = "请打开蓝牙。";
 "BLE_UNSUPPORTED" = "此 Mac 不支持低功耗蓝牙。";
 "BLE_NOT_SEEN" = "未检测到";
+
+"ACCESS_TITLE" = "访问";
+"ACCESS_ENABLE" = "启用 HTTP API";
+"ACCESS_STATUS" = "服务状态";
+"ACCESS_STOPPED" = "已关闭";
+"ACCESS_STARTING" = "正在启动…";
+"ACCESS_RUNNING" = "运行中";
+"ACCESS_FAILED" = "启动失败，请检查端口后重新启用";
+"ACCESS_PORT_IN_USE" = "端口已被占用，请更换端口";
+"ACCESS_PORT" = "监听端口";
+"ACCESS_INVALID_PORT" = "请输入 1 到 65535 之间的端口号";
+"ACCESS_APPLY" = "应用";
+"ACCESS_LAN" = "允许局域网访问";
+"ACCESS_TOKEN" = "访问令牌";
+"ACCESS_GENERATE_HINT" = "首次启用时自动生成";
+"ACCESS_COPY" = "复制";
+"ACCESS_RESET" = "重新生成";
+"ACCESS_RESET_CONFIRM" = "重新生成访问令牌？旧令牌将立即失效。";
+"ACCESS_ENDPOINTS" = "只读接口";
+"ACCESS_LOCAL_ADDRESS" = "本机地址";
+"ACCESS_LAN_ADDRESS" = "局域网地址";
+"ACCESS_NO_LAN_IP" = "未获取到局域网 IPv4 地址";
+"ACCESS_SYSTEM_STATUS" = "当前状态";
+"ACCESS_INFO" = "设备信息";

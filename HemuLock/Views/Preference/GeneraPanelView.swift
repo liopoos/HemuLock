@@ -152,6 +152,7 @@ private extension ConfigurationBackup {
         if credentials?.pushoverToken != nil || credentials?.pushoverUser != nil { services.append("Pushover") }
         if credentials?.barkKey != nil { services.append("Bark") }
         if credentials?.serverCatKey != nil { services.append("ServerCat") }
+        if credentials?.accessToken != nil { services.append("ACCESS_TITLE".localized) }
         if services.isEmpty { return "IMPORT_SETTINGS_ONLY".localized }
         return String(format: "IMPORT_SERVICES".localized, services.joined(separator: ", "))
     }

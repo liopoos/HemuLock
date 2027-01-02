@@ -66,6 +66,8 @@ struct ConfigurationBackup: Codable {
 
     func restoring(over current: AppConfig) -> AppConfig {
         var restored = settings
+        // Opening a listener on this Mac requires enabling it locally.
+        restored.access.isEnabled = false
         if omittedWebhookURL { restored.webhookConfig.url = current.webhookConfig.url }
         restored.credentials = current.credentials
         if restored.notifyConfig.bark.normalizedServer != current.notifyConfig.bark.normalizedServer {

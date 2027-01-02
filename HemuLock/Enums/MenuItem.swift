@@ -25,6 +25,7 @@ enum MenuItem: Int, CaseIterable {
     case keepAwakeStatus = 1014
     case autoLock = 1015
     case selectDevice = 1016
+    case access = 1017
 
     var tag: Int {
         return rawValue

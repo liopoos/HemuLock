@@ -15,6 +15,19 @@ import UserNotifications
 @MainActor @Observable
 final class AppStateContainer {
     let autoLock = AutoLockMonitor()
+    let accessServer = AccessServer()
+
+    var isAccessEnabled: Bool {
+        get { appConfig.access.isEnabled }
+        set {
+            var config = appConfig
+            if newValue && config.credentials.accessToken == nil {
+                config.credentials.accessToken = UUID()
+            }
+            config.access.isEnabled = newValue
+            appConfig = config
+        }
+    }
 
     var isAutoLockEnabled: Bool {
         get { appConfig.autoLock.isEnabled }
@@ -31,6 +44,9 @@ final class AppStateContainer {
             }
             if oldValue.isKeepAwakeEnabled && !appConfig.isKeepAwakeEnabled {
                 KeepAwakeManager.shared.stop()
+            }
+            if oldValue.access != appConfig.access || oldValue.credentials.accessToken != appConfig.credentials.accessToken {
+                accessServer.configure(appConfig.access, token: appConfig.credentials.accessToken)
             }
             persist()
         }
@@ -56,6 +72,7 @@ final class AppStateContainer {
             settingsError = "CONFIG_LOAD_FAILED".localized
         }
         autoLock.configure(appConfig.autoLock)
+        accessServer.configure(appConfig.access, token: appConfig.credentials.accessToken)
     }
 
     private func persist() {
