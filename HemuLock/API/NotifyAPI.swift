@@ -6,46 +6,37 @@
 //
 
 import Foundation
-import Moya
 
 enum NotifyAPI {
-    case pushover(user: String, token: String, device: String, title: String, message: String)
-    case bark(server: String, device: String, title: String, message: String, level: String)
-}
-
-extension NotifyAPI: TargetType {
-    var baseURL: URL {
-        switch self {
-        case .pushover:
-            return URL(string: "https://api.pushover.net/1/messages.json")!
-        case let .bark(server, device, title, message, _):
-            return URL(string: "https://\(server)/\(device)/\(title)/\(message)")!
-        }
-    }
-
-    var path: String {
-        return ""
-    }
-
-    var method: Moya.Method {
-        switch self {
-        case .pushover:
-            return .post
+    static func request(title: String, message: String, config: AppConfig) throws -> URLRequest {
+        let credentials = config.credentials
+        switch config.notifyType {
+        case Notify.pushover.tag:
+            guard let token = credentials.pushoverToken, !token.isEmpty,
+                  let user = credentials.pushoverUser, !user.isEmpty else { throw NotifyError.invalidConfig }
+            var request = URLRequest(url: URL(string: "https://api.pushover.net/1/messages.json")!)
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONEncoder().encode([
+                "token": token, "user": user, "device": config.notifyConfig.pushover.device,
+                "title": title, "message": message
+            ])
+            return request
+        case Notify.bark.tag:
+            let bark = config.notifyConfig.bark
+            guard let key = credentials.barkKey, !key.isEmpty,
+                  var url = URL(string: "https://\(bark.normalizedServer)"), url.host?.isEmpty == false,
+                  url.query == nil, url.fragment == nil else { throw NotifyError.invalidConfig }
+            for part in [key, title, message] { url.append(component: part, directoryHint: .notDirectory) }
+            url.append(queryItems: [
+                URLQueryItem(name: "group", value: "HemuLock"),
+                URLQueryItem(name: "icon", value: "https://s3.bmp.ovh/imgs/2024/11/15/28e3a5070f9b767a.png"),
+                URLQueryItem(name: "level", value: bark.critical ? "critical" : ""),
+                URLQueryItem(name: "volume", value: "5")
+            ])
+            return URLRequest(url: url)
         default:
-            return .get
+            throw NotifyError.invalidConfig
         }
-    }
-
-    var task: Moya.Task {
-        switch self {
-        case let .pushover(user, token, device, title, message):
-            return .requestParameters(parameters: ["user": user, "token": token, "device": device, "title": title, "message": message], encoding: JSONEncoding.default)
-        case let .bark(_, _, _, _, level):
-            return .requestParameters(parameters: ["group": "HemuLock", "icon": "https://s3.bmp.ovh/imgs/2024/11/15/28e3a5070f9b767a.png", "level": level, "volume": 5], encoding: URLEncoding.queryString)
-        }
-    }
-
-    var headers: [String: String]? {
-        return ["x-source": "hemulock"]
     }
 }

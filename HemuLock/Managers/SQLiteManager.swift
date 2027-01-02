@@ -8,86 +8,52 @@
 import Foundation
 import SQLite
 
-/**
- SQLiteManager provides a wrapper around SQLite.swift for database operations.
- 
- This manager initializes and manages a SQLite database connection and table.
- It encapsulates the database and table references, providing a simple interface
- for repository classes to perform CRUD operations.
- 
- - Note: Uses failable initializer to handle database connection errors gracefully
- */
-class SQLiteManager {
-    // MARK: - Properties
-    
-    /// The SQLite database connection
-    private let db: Connection
-    
-    /// The table reference for database operations
-    private let table: Table
-    
-    /// The full path to the database file
-    private let databasePath: URL
-    
-    // MARK: - Initialization
-    
-    /**
-     Initialize the SQLite manager with a database and table name.
-     
-     This constructor creates or opens a SQLite database file in the documents directory
-     and initializes a table reference for the specified table name.
-     
-     - Parameters:
-       - dbName: The name of the database file (without .sqlite extension)
-       - tableName: The name of the table to operate on
-     
-     - Throws: An error if the database directory cannot be found or database connection fails
-     */
-    init(dbName: String, tableName: String) throws {
-        guard let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {
-            throw NSError(domain: "SQLiteManager", code: -1, userInfo: [NSLocalizedDescriptionKey: "Could not locate documents directory"])
+struct SQLiteManager {
+    let database: Connection
+    let directory: URL
+    let usingLegacyDatabase: Bool
+
+    init(support: URL = AppInfoHelper.shared.appSupportDirectory, documents: URL = .documentsDirectory) throws {
+        let files = FileManager.default
+        let folder = support.appending(path: "Database")
+        let destination = folder.appending(path: "hemu_data.sqlite")
+        let source = documents.appending(path: "hemu_data.sqlite")
+        let needsMigration = !files.fileExists(atPath: destination.path) && files.fileExists(atPath: source.path)
+        do {
+            try files.createDirectory(at: folder, withIntermediateDirectories: true)
+            if needsMigration { try Self.migrate(source, to: destination) }
+            database = try Connection(destination.path)
+            directory = folder
+            usingLegacyDatabase = false
+        } catch {
+            guard needsMigration else { throw error }
+            database = try Connection(source.path)
+            directory = documents
+            usingLegacyDatabase = true
         }
-        
-        self.databasePath = documentsPath.appendingPathComponent("\(dbName).sqlite")
-        self.db = try Connection(databasePath.path)
-        self.table = Table(tableName)
     }
 
-    // MARK: - Database Access
-    
-    /**
-     Get the database connection.
-     
-     - Returns: The SQLite database connection instance
-     */
-    func getDb() -> Connection {
-        return db
+    private static func migrate(_ source: URL, to destination: URL) throws {
+        let temporary = destination.deletingLastPathComponent().appending(component: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        do {
+            let old = try Connection(source.path, readonly: true)
+            let copy = try Connection(temporary.path)
+            let backup = try old.backup(usingConnection: copy)
+            try backup.step()
+            backup.finish()
+
+            guard try copy.scalar("PRAGMA quick_check") as? String == "ok",
+                  try recordSummary(old) == recordSummary(copy) else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
+        }
+        try FileManager.default.moveItem(at: temporary, to: destination)
     }
 
-    /**
-     Get the table reference.
-     
-     - Returns: The table reference for database operations
-     */
-    func getTable() -> Table {
-        return table
-    }
-
-    /**
-     Get the database file path.
-     
-     - Returns: The full URL path to the database file
-     */
-    func getDatabasePath() -> URL {
-        return databasePath
-    }
-    
-    /**
-     Get the database file directory path.
-     
-     - Returns: The URL of the directory containing the database file
-     */
-    func getPath() -> URL {
-        return databasePath.deletingLastPathComponent()
+    private static func recordSummary(_ db: Connection) throws -> [Int64?] {
+        let statement = try db.prepare("SELECT count(*), min(id), max(id) FROM record")
+        let row = try statement.failableNext()
+        return row?.map { $0 as? Int64 } ?? []
     }
 }

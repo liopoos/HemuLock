@@ -1,72 +1,68 @@
 //
-//  Notify.swift
-//  hemu
+//  NotifyConfig.swift
+//  HemuLock
 //
 //  Created by hades on 2021/4/1.
 //
+
 import Foundation
 
-struct NotifyConfig: Codable {
-    struct Pushover: Decodable, Encodable {
-        var token: String = ""
-        var user: String = ""
-        var device: String = ""
-        
-        enum CodingKeys: String, CodingKey {
-            case token, user, device
-        }
-        
+struct NotifyConfig: Codable, Equatable {
+    struct Pushover: Codable, Equatable {
+        var device = ""
+    }
+
+    struct Bark: Codable, Equatable {
+        var server = ""
+        var critical = false
+
+        var normalizedServer: String { Self.host(server) }
+
         init() {}
-        
+
+        private enum CodingKeys: CodingKey { case server, critical }
+
         init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            token = (try? container.decode(String.self, forKey: .token)) ?? ""
-            user = (try? container.decode(String.self, forKey: .user)) ?? ""
-            device = (try? container.decode(String.self, forKey: .device)) ?? ""
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            server = Self.host(try values.decodeIfPresent(String.self, forKey: .server) ?? "")
+            critical = try values.decodeIfPresent(Bool.self, forKey: .critical) ?? false
+        }
+
+        private static func host(_ input: String) -> String {
+            let address = input.trimmingCharacters(in: .whitespacesAndNewlines)
+                .replacingOccurrences(of: "^https?://", with: "", options: [.regularExpression, .caseInsensitive])
+                .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            let path = address.firstIndex(of: "/") ?? address.endIndex
+            return address[..<path].lowercased() + address[path...]
         }
     }
 
-    struct Bark: Decodable, Encodable {
-        var server: String = "bark.day.app" {
-            didSet {
-                server = server
-                    .replacingOccurrences(of: "https://", with: "")
-                    .replacingOccurrences(of: "http://", with: "")
-            }
-        }
+    var pushover = Pushover()
+    var bark = Bark()
 
-        var device: String = ""
-        var critical: Bool = false
-        
-        enum CodingKeys: String, CodingKey {
-            case server, device, critical
-        }
-        
-        init() {}
-        
-        init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            server = (try? container.decode(String.self, forKey: .server)) ?? "bark.day.app"
-            device = (try? container.decode(String.self, forKey: .device)) ?? ""
-            critical = (try? container.decode(Bool.self, forKey: .critical)) ?? false
-        }
-    }
-
-    var pushover: Pushover = Pushover()
-    var bark: Bark = Bark()
-    
-    // MARK: - Custom Decoding
-    
-    enum CodingKeys: String, CodingKey {
-        case pushover, bark
-        // Explicitly ignoring old 'servercat' field by not including it
-    }
-    
     init() {}
-    
+
+    private enum CodingKeys: CodingKey { case pushover, bark }
+
     init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        pushover = (try? container.decode(Pushover.self, forKey: .pushover)) ?? Pushover()
-        bark = (try? container.decode(Bark.self, forKey: .bark)) ?? Bark()
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        pushover = try values.decodeIfPresent(Pushover.self, forKey: .pushover) ?? Pushover()
+        bark = try values.decodeIfPresent(Bark.self, forKey: .bark) ?? Bark()
+    }
+}
+
+struct ServiceCredentials: Codable, Equatable {
+    var pushoverToken: String?
+    var pushoverUser: String?
+    var barkKey: String?
+    var serverCatKey: String?
+    var accessToken: UUID?
+
+    mutating func merge(_ incoming: Self) {
+        pushoverToken = incoming.pushoverToken ?? pushoverToken
+        pushoverUser = incoming.pushoverUser ?? pushoverUser
+        barkKey = incoming.barkKey ?? barkKey
+        serverCatKey = incoming.serverCatKey ?? serverCatKey
+        accessToken = incoming.accessToken ?? accessToken
     }
 }

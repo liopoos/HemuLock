@@ -6,125 +6,42 @@
 //
 
 import Foundation
-import UserNotifications
 import Logging
+import UserNotifications
 
-/**
- SystemNotificationManager manages all system notification related operations,
- including authorization requests and sending notifications.
- 
- This manager provides a unified interface for sending notifications throughout the app,
- ensuring consistent behavior and proper error handling.
- */
-class SystemNotificationManager: NSObject {
+final class SystemNotificationManager: NSObject, UNUserNotificationCenterDelegate {
     static let shared = SystemNotificationManager()
     private let logger = LogManager.shared.logger(for: "SystemNotificationManager")
-    
-    private override init() {
-        super.init()
+    private let center = UNUserNotificationCenter.current()
+
+    func status() async -> UNAuthorizationStatus {
+        await center.notificationSettings().authorizationStatus
     }
-    
-    // MARK: - Authorization
-    
-    /**
-     Request notification authorization from the user.
-     Should be called during app launch.
-     
-     - Parameter completion: Optional completion handler with authorization result
-     */
-    func requestAuthorization(completion: ((Bool, Error?) -> Void)? = nil) {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
-            if let error = error {
-                self.logger.error("Notification authorization failed: \(error.localizedDescription)")
-            } else if granted {
-                self.logger.info("Notification authorization granted")
-            } else {
-                self.logger.info("Notification authorization denied")
-            }
-            
-            completion?(granted, error)
-        }
+
+    func requestAuthorization() async throws {
+        _ = try await center.requestAuthorization(options: [.alert, .sound])
     }
-    
-    /**
-     Set the notification center delegate.
-     Should be called during app launch.
-     
-     - Parameter delegate: The delegate to handle notification center callbacks
-     */
-    func setDelegate(_ delegate: UNUserNotificationCenterDelegate) {
-        UNUserNotificationCenter.current().delegate = delegate
+
+    func reportFailure(_ error: Error) async {
+        let message = (error as? NotifyError)?.message ?? "REQUEST_ERROR"
+        await send(message.localized)
     }
-    
-    // MARK: - Send Notifications
-    
-    /**
-     Send an immediate notification.
-     
-     - Parameters:
-       - title: The title of the notification
-       - message: The body content of the notification
-       - sound: Whether to play sound (default: true)
-       - completion: Optional completion handler
-     */
-    func send(title: String, message: String, sound: Bool = true, completion: ((Error?) -> Void)? = nil) {
+
+    func send(_ message: String) async {
+        guard await status() == .authorized else { return }
         let content = UNMutableNotificationContent()
-        content.title = title
+        content.title = AppInfoHelper.shared.appName
         content.body = message
-        if sound {
-            content.sound = .default
-        }
-        
-        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
-        
-        UNUserNotificationCenter.current().add(request) { error in
-            if let error = error {
-                self.logger.error("Send notification failed: \(error.localizedDescription)")
-            }
-            completion?(error)
+        content.sound = .default
+        do {
+            try await center.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
+        } catch {
+            logger.error("Unable to deliver local notification")
         }
     }
-    
-    /**
-     Send a delayed notification.
-     
-     - Parameters:
-       - title: The title of the notification
-       - message: The body content of the notification
-       - delay: The delay in seconds before showing the notification
-       - sound: Whether to play sound (default: true)
-       - completion: Optional completion handler
-     */
-    func sendDelayed(title: String, message: String, delay: TimeInterval, sound: Bool = true, completion: ((Error?) -> Void)? = nil) {
-        let content = UNMutableNotificationContent()
-        content.title = title
-        content.body = message
-        if sound {
-            content.sound = .default
-        }
-        
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
-        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: trigger)
-        
-        UNUserNotificationCenter.current().add(request) { error in
-            if let error = error {
-                print("Send delayed notification failed: \(error.localizedDescription)")
-            }
-            completion?(error)
-        }
-    }
-    
-    /**
-     Remove all pending notifications.
-     */
-    func removeAllPendingNotifications() {
-        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
-    }
-    
-    /**
-     Remove all delivered notifications from notification center.
-     */
-    func removeAllDeliveredNotifications() {
-        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
     }
 }

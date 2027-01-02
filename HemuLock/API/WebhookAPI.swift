@@ -6,45 +6,21 @@
 //
 
 import Foundation
-import Moya
 
 enum WebhookAPI {
-    case send(url: String, payload: WebhookPayload, timeout: TimeInterval)
-}
+    static func request(_ content: NotificationContent, config webhook: WebhookConfig) throws -> URLRequest {
+        guard let url = URL(string: webhook.url),
+              let scheme = url.scheme?.lowercased(), ["https", "http"].contains(scheme),
+              url.host != nil else { throw NotifyError.invalidConfig }
 
-extension WebhookAPI: TargetType {
-    var baseURL: URL {
-        switch self {
-        case let .send(urlString, _, _):
-            // Parse URL and extract base URL
-            if let url = URL(string: urlString) {
-                return url
-            }
-            // Fallback to placeholder if URL is invalid
-            return URL(string: "https://invalid.webhook.url")!
-        }
-    }
-    
-    var path: String {
-        return ""
-    }
-    
-    var method: Moya.Method {
-        return .post
-    }
-    
-    var task: Moya.Task {
-        switch self {
-        case let .send(_, payload, _):
-            return .requestJSONEncodable(payload)
-        }
-    }
-    
-    var headers: [String: String]? {
-        return [
-            "Content-Type": "application/json",
-            "User-Agent": "HemuLock/1.0",
-            "X-HemuLock-Version": "1.0"
-        ]
+        let payload = WebhookPayload(content, includeSystemInfo: webhook.includeSystemInfo)
+        var request = URLRequest(url: url, timeoutInterval: webhook.timeout)
+        request.httpMethod = "POST"
+        request.httpBody = try JSONEncoder().encode(payload)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        let version = AppInfoHelper.shared.appVersion
+        request.setValue("HemuLock/\(version)", forHTTPHeaderField: "User-Agent")
+        request.setValue(version, forHTTPHeaderField: "X-HemuLock-Version")
+        return request
     }
 }

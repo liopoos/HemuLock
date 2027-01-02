@@ -43,25 +43,9 @@ class AppInfoHelper {
         return "\(appName) v\(appVersion)(\(appBuild))"
     }
     
-    // MARK: - Sandboxed Directories
-    
-    /// The sandboxed application scripts directory path
-    /// Returns: ~/Library/Application Scripts/{bundleIdentifier}/
-    var scriptDirectory: URL {
-        let appScriptsURL = FileManager.default.urls(for: .applicationScriptsDirectory, in: .userDomainMask).first!
-        return appScriptsURL.appendingPathComponent(bundleIdentifier)
-    }
-    
-    /// The app support directory path for logs
-    /// Returns: ~/Library/Application Support/{bundleIdentifier}/
     var appSupportDirectory: URL {
-        let appSupportURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return appSupportURL.appendingPathComponent(bundleIdentifier)
+        URL.applicationSupportDirectory.appending(component: bundleIdentifier, directoryHint: .isDirectory)
     }
-    
-    /// The logs directory path
-    /// Returns: ~/Library/Application Support/{bundleIdentifier}/Logs/
-    var logsDirectory: URL {
-        return appSupportDirectory.appendingPathComponent("Logs")
-    }
+
+    var logsDirectory: URL { appSupportDirectory.appending(path: "Logs") }
 }

@@ -8,117 +8,67 @@
 import Foundation
 import Logging
 
-/// A log handler that writes log messages to a file with daily rotation.
 struct FileLogHandler: LogHandler {
-    // MARK: - Properties
-    
-    private let fileHandle: FileHandle
-    private let logFileURL: URL
-    private let label: String
-    private let dateFormatter: DateFormatter
-    private let queue = DispatchQueue(label: "\(AppInfoHelper.shared.bundleIdentifier).FileLogHandler", qos: .utility)
-    
+    let label: String
+    let writer: DailyLogWriter
     var logLevel: Logger.Level = .info
     var metadata: Logger.Metadata = [:]
-    
-    // MARK: - Initialization
-    
-    init(label: String, logDirectory: URL) throws {
-        self.label = label
-        
-        // Create logs directory if it doesn't exist
-        try FileManager.default.createDirectory(at: logDirectory, withIntermediateDirectories: true)
-        
-        // Generate log file name with current date
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd"
-        let dateString = dateFormatter.string(from: Date())
-        let logFileName = "hemulock-\(dateString).log"
-        
-        self.logFileURL = logDirectory.appendingPathComponent(logFileName)
-        
-        // Create or open log file
-        if !FileManager.default.fileExists(atPath: logFileURL.path) {
-            FileManager.default.createFile(atPath: logFileURL.path, contents: nil)
-        }
-        
-        self.fileHandle = try FileHandle(forWritingTo: logFileURL)
-        self.fileHandle.seekToEndOfFile()
-        
-        // Initialize date formatter for log timestamps
-        self.dateFormatter = DateFormatter()
-        self.dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
-    }
-    
-    // MARK: - LogHandler Protocol
-    
+
     subscript(metadataKey key: String) -> Logger.Metadata.Value? {
-        get {
-            return metadata[key]
-        }
-        set {
-            metadata[key] = newValue
-        }
+        get { metadata[key] }
+        set { metadata[key] = newValue }
     }
-    
-    func log(level: Logger.Level,
-             message: Logger.Message,
-             metadata: Logger.Metadata?,
-             source: String,
-             file: String,
-             function: String,
-             line: UInt) {
-        
-        let timestamp = dateFormatter.string(from: Date())
-        let levelString = levelString(for: level)
-        let sourceString = source.isEmpty ? label : source
-        
-        // Merge metadata
-        var effectiveMetadata = self.metadata
-        if let metadata = metadata {
-            effectiveMetadata.merge(metadata) { _, new in new }
-        }
-        
-        // Format: [timestamp] [level] [source] message [metadata]
-        var logLine = "[\(timestamp)] [\(levelString)] [\(sourceString)] \(message)"
-        
-        if !effectiveMetadata.isEmpty {
-            let metadataString = effectiveMetadata.map { "\($0)=\($1)" }.joined(separator: " ")
-            logLine += " [\(metadataString)]"
-        }
-        
-        logLine += "\n"
-        
-        // Write to file on background queue
+
+    func log(level: Logger.Level, message: Logger.Message, metadata: Logger.Metadata?,
+             source: String, file: String, function: String, line: UInt) {
+        let fields = self.metadata.merging(metadata ?? [:]) { _, new in new }
+        let suffix = fields.isEmpty ? "" : " \(fields)"
+        writer.append("[\(level)] [\(label)] \(message)\(suffix)")
+    }
+}
+
+// All labels share a single file offset. Only the serial queue touches the handle.
+final class DailyLogWriter: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "HemuLock.fileLog", qos: .utility)
+    private let directory: URL
+    private var handle: FileHandle?
+    private var day = ""
+
+    init(directory: URL) {
+        self.directory = directory
+    }
+
+    func append(_ message: String, at date: Date = Date()) {
         queue.async {
-            if let data = logLine.data(using: .utf8) {
-                self.fileHandle.write(data)
-                // Force flush to ensure data is written immediately
-                if #available(macOS 10.15, *) {
-                    try? self.fileHandle.synchronize()
-                }
+            do {
+                let day = date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
+                if self.day != day { try self.rotate(to: day, date: date) }
+                let line = "\(date.ISO8601Format()) \(message)\n"
+                try self.handle?.write(contentsOf: Data(line.utf8))
+            } catch {
+                NSLog("HemuLock: unable to write log")
             }
         }
     }
-    
-    // MARK: - Helper Methods
-    
-    private func levelString(for level: Logger.Level) -> String {
-        switch level {
-        case .trace:
-            return "TRACE"
-        case .debug:
-            return "DEBUG"
-        case .info:
-            return "INFO"
-        case .notice:
-            return "NOTICE"
-        case .warning:
-            return "WARNING"
-        case .error:
-            return "ERROR"
-        case .critical:
-            return "CRITICAL"
+
+    private func rotate(to day: String, date: Date) throws {
+        let files = FileManager.default
+        try files.createDirectory(at: directory, withIntermediateDirectories: true)
+        let file = directory.appending(component: "hemulock-\(day).log")
+        if !files.fileExists(atPath: file.path) { try Data().write(to: file) }
+        let next = try FileHandle(forWritingTo: file)
+        try next.seekToEnd()
+        handle = next
+        self.day = day
+
+        let cutoff = Calendar.current.date(byAdding: .day, value: -7, to: date) ?? date
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "'hemulock-'yyyy-MM-dd'.log'"
+        for url in try files.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) {
+            if let logDate = formatter.date(from: url.lastPathComponent), logDate < cutoff {
+                try? files.removeItem(at: url)
+            }
         }
     }
 }

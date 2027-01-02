@@ -20,10 +20,12 @@ enum MenuItem: Int, CaseIterable {
     
     case eventRecord = 1009
     case features = 1010
-    case setWebhook = 1011
     case keepAwake = 1012
     case cancelKeepAwake = 1013
     case keepAwakeStatus = 1014
+    case autoLock = 1015
+    case selectDevice = 1016
+    case access = 1017
 
     var tag: Int {
         return rawValue

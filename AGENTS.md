@@ -3,7 +3,7 @@
 This file provides coding guidelines and development commands for AI coding agents working in the HemuLock repository.
 
 ## Project Overview
-HemuLock is a macOS menu bar application (Swift 5, macOS 11+) that monitors system events (lock/unlock, sleep/wake) and triggers notifications or scripts. It follows an event-driven, layered architecture with clear separation of concerns.
+HemuLock is a macOS menu bar application (Swift 5, macOS 14+) that monitors system events (lock/unlock, sleep/wake) and triggers notifications or scripts. It follows an event-driven, layered architecture with clear separation of concerns.
 
 ## Build, Lint, and Test Commands
 
@@ -60,7 +60,7 @@ All Swift files begin with a standard header:
 - Group imports alphabetically.
 - Foundation/AppKit/Cocoa imports come first, followed by third-party frameworks.
 - Use specific imports when possible (e.g., `import Foundation` not `import Cocoa` if only Foundation is needed).
-- Common imports: `Foundation`, `AppKit`, `Cocoa`, `SwiftUI`, `Logging`, `Moya`, `SQLite`, `DefaultsKit`, `LaunchAtLogin`, `Settings`.
+- Common imports: `Foundation`, `AppKit`, `Cocoa`, `SwiftUI`, `Logging`, `SQLite`, `Observation`, `ServiceManagement`.
 
 Example:
 ```swift
@@ -89,7 +89,7 @@ import UserNotifications
 - **Constants**: camelCase for local/instance constants, PascalCase for global/static (rare).
 - **Singletons**: Use `static let shared = ClassName()` pattern.
 - **Booleans**: Prefix with `is`, `has`, `should`, or `can` (e.g., `isLaunchAtLogin`, `isRecordEvent`).
-- **Manager Classes**: Suffix with `Manager` (e.g., `NotifyManager`, `ScriptManager`, `DisturbModeManager`).
+- **Manager Classes**: Suffix with `Manager` (e.g., `NotifyManager`, `ScriptManager`, `WebhookManager`).
 - **Enums**: Use descriptive case names. Raw values are UPPERCASE_SNAKE_CASE for localization keys (e.g., `"SYSTEM_LOCK"`).
 
 ### Documentation Comments
@@ -123,15 +123,15 @@ NSWorkspace.shared.notificationCenter.addObserver(...)
 - **Throwing**: Use `throws` for expected, recoverable errors.
 - **Try?**: Use `try?` for non-critical operations where failure can be safely ignored (e.g., optional script execution, DB writes).
 - **Try!**: Avoid `try!` except for truly fatal errors or during initialization where failure is unrecoverable.
-- **Catching**: Catch errors at boundaries (e.g., in `EventObserver.handleEvent`) and provide fallback behavior (e.g., system notifications).
+- **Catching**: Catch errors at boundaries (e.g., in `EventDispatcher.dispatch`) and provide fallback behavior (e.g., system notifications).
 
 Example:
 ```swift
 do {
-    try NotifyManager.shared.send(title: "Title", message: "Message")
+    try await NotifyManager.shared.send(message: "Message", config: appState.appConfig)
 } catch NotifyError.invalidConfig {
     logger.error("Invalid notification config")
-    SystemNotificationManager.shared.sendNotification(title: "Error", body: "CONFIG_INVALID".localized)
+    await SystemNotificationManager.shared.send("CONFIG_INVALID".localized)
 } catch {
     logger.error("Notification failed: \(error)")
 }
@@ -139,9 +139,9 @@ do {
 
 ### State Management
 - **Global State**: Use the single `appState` global variable (`AppStateContainer` instance).
-- **Configuration Updates**: ALWAYS update config via `appState.appConfig.property = value` to trigger auto-persistence. NEVER call `DefaultsManager.shared.setConfig(...)` directly.
-- **@Published**: `AppStateContainer` uses `@Published` for SwiftUI reactivity. Changes to `appConfig` automatically persist via `didSet`.
-- **@EnvironmentObject**: SwiftUI views access state via `@EnvironmentObject var appState: AppStateContainer`.
+- **Configuration Updates**: ALWAYS update config via `appState.appConfig.property = value` to trigger auto-persistence. NEVER call `DefaultsManager.shared.save(...)` directly.
+- **Observation**: `AppStateContainer` uses `@MainActor @Observable`. Changes to `appConfig` automatically persist via `didSet`.
+- **Environment**: Use `@Environment(AppStateContainer.self)` and local `@Bindable` for edits.
 
 Correct:
 ```swift
@@ -150,7 +150,7 @@ appState.appConfig.isExecScript = true  // ✅ Triggers didSet, auto-saves
 
 Incorrect:
 ```swift
-DefaultsManager.shared.setConfig(...)  // ❌ Bypasses observation
+DefaultsManager.shared.save(...)  // ❌ Bypasses observation
 ```
 
 ### Singletons and Managers
@@ -174,10 +174,10 @@ DefaultsManager.shared.setConfig(...)  // ❌ Bypasses observation
 ### Event-Driven Core
 - `EventObserver` is the central event handler using `NSWorkspace.notificationCenter` and `DistributedNotificationCenter`.
 - All events defined in `Event` enum map to macOS notification names.
-- Event flow: System → EventObserver → (Record + Notify + Script) based on config.
+- Event flow: System → EventObserver → EventDispatcher → registered EventActions.
 
 ### Manager Pattern
-- Isolate business logic in `Managers/` (e.g., `NotifyManager`, `ScriptManager`, `DisturbModeManager`).
+- Isolate business logic in `Managers/` (e.g., `NotifyManager`, `ScriptManager`, `WebhookManager`).
 - Managers are stateless and use singleton pattern.
 
 ### Repository Pattern
@@ -186,32 +186,32 @@ DefaultsManager.shared.setConfig(...)  // ❌ Bypasses observation
 
 ### Menu System
 - `MenuController.createMenu()` builds static menu structure with enum-based tags.
-- `AppDelegate.menuWillOpen()` updates dynamic state (checkmarks, history items).
+- `MenuController.menuWillOpen()` updates dynamic state (checkmarks, history items).
 - **Never cache `NSMenuItem` references**—always look up by tag: `menu.item(withTag:)`.
 
 ### SwiftUI Views
-- Use `Settings.Pane` for preference panels.
-- Access state via `@EnvironmentObject var appState: AppStateContainer`.
-- Inject `appState` via `.environmentObject(appState)`.
+- Host the seven native SwiftUI panels in SettingsWindowController and inject `.environment(appState)`.
+- Use `@Environment(AppStateContainer.self)` for shared state and `@State` for local drafts.
 
 ## Important Gotchas
 
 1. **Typo Preserved**: `Event.screenSeeep` (typo in "sleep") is preserved for backward compatibility. Do not "fix" this.
-2. **Notification Centers**: System lock/unlock use `DistributedNotificationCenter.default`; all other events use `NSWorkspace.shared.notificationCenter`.
-3. **Script Path**: Scripts must be at `~/Library/Application Scripts/com.cyberstack.HemuLock/script` (a **file**, not a directory).
-4. **History Limit**: UI displays only 12 most recent event records (no pagination).
-5. **LaunchAtLogin**: Requires manual entitlement configuration in Xcode if updating.
-6. **Legacy File**: `Resources/config.json` is unused—config stored in UserDefaults only.
+2. **Notification Centers**: System lock/unlock use `DistributedNotificationCenter.default`; app boot uses `NotificationCenter.default` and the remaining events use `NSWorkspace.shared.notificationCenter`.
+3. **Script Path**: In `~/Library/Application Scripts/com.cyberstack.HemuLock/`, `ScriptManager.run(_:)` prefers `script.sh` and falls back to `script` only when `script.sh` is missing. It runs one file via `/bin/bash` without requiring executable permissions. If both files are missing, the dispatcher logs the failure.
+4. **History**: Menu shows 12 records. Settings query individual calendar days.
+5. **Login item**: Query `SMAppService.mainApp.status`. Never restore system authorization from an imported preference.
+6. **Credentials**: Only encode service credentials for local owner-only storage and explicitly confirmed exports. Keep them out of ordinary settings and logs.
 
 ## Dependencies (Swift Package Manager)
-- `Alamofire` 5.8.1, `Moya` 15.0.3 (networking)
-- `DefaultsKit` (UserDefaults wrapper, master branch)
-- `SQLite.swift` 0.14.1 (database)
-- `LaunchAtLogin`, `Settings` 3.1.0 (sindresorhus utilities)
+- `SQLite.swift` (database)
 - `swift-log` (logging)
-- `ReactiveSwift` 6.7.0, `RxSwift` 6.6.0 (Moya dependencies)
 
 ## Development Workflows
+
+### Adding an Event Action
+1. Register an `EventAction` in `EventActions.swift`. Specify `events` for a subset and `when` for an optional filter.
+2. The default scope respects the user's selected events. Use `.all` for actions like history that must also see unselected events.
+3. Use the supplied `EventContext` snapshot. Await completion and throw errors. Independent actions run concurrently with no guaranteed completion order.
 
 ### Adding a New Event
 1. Add case to `Event` enum with `rawValue`, `tag`, and `notification` mapping.
@@ -219,15 +219,15 @@ DefaultsManager.shared.setConfig(...)  // ❌ Bypasses observation
 3. No changes needed to `EventObserver`—automatically handled via `Event.allCases`.
 
 ### Adding a New Notification Service
-1. Add `Moya.TargetType` case to `NotifyAPI` enum (baseURL, path, method, task).
+1. Build the URLRequest in `NotifyAPI`.
 2. Add config struct to `NotifyConfig` model with required API parameters.
-3. Update `NotifyManager.send()` switch statement with new case and validation.
+3. Validate the service response in `NotifyManager.send()`.
 4. Add entry to `Notify` enum with unique `tag`.
 5. Update preference view to add UI for new service configuration.
 
 ### Config Updates
-Always update via `appState.appConfig` for auto-persistence. Direct `DefaultsManager.setConfig()` bypasses observation.
+Always update via `appState.appConfig` for auto-persistence. Direct `DefaultsManager.save()` bypasses observation.
 
 ## References
-- Additional architecture details: See `CLAUDE.md` and `.github/copilot-instructions.md`.
+- Additional architecture details: See `.github/copilot-instructions.md`.
 - Project repo: https://github.com/liopoos/HemuLock

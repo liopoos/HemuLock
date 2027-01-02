@@ -14,13 +14,12 @@
 "SET_EVENT" = "Event";
 "LAUNCH_AT_LOGIN" = "Launch at Login";
 "SET_PREFERENCES" = "Preferences...";
-"SET_DO_NOT_DISTURB" = "Enable Do Not Disturb";
-"SET_WEBHOOK" = "Enable Webhook";
 "FEATURES" = "Features";
 "EVENT_RECORDS" = "Event Records";
 "NO_EVENT_RECORD" = "No Event Record";
 
 "NOTIFY_TITLE" = "Notify";
+"NOTIFY_CHANNEL" = "Notification Channel";
 "NOTIFY_NONE" = "None";
 "NOTIFY_PUSHOVER" = "Pushover";
 "NOTIFY_BARK" = "Bark";
@@ -53,20 +52,6 @@
 "EMPTY_BARK" = "Bark Configuration Parameters Error";
 "ERROR_CONFIG" = "Configuration File Error, Please Check if the Configuration Parameters are Correct";
 
-"DO_NOT_DISTURB_TITLE" = "Do Not Disturb";
-"DO_NOT_DISTURB_CYCLE" = "Cycle";
-"DO_NOT_DISTURB_TYPE" = "Type";
-
-"DO_NOT_DISTURB_CYCLE_MONDAY" = "Monday";
-"DO_NOT_DISTURB_CYCLE_TUESDAY" = "Tuesday";
-"DO_NOT_DISTURB_CYCLE_WEDNESDAY" = "Wednesday";
-"DO_NOT_DISTURB_CYCLE_THURSDAY" = "Thursday";
-"DO_NOT_DISTURB_CYCLE_FRIDAY" = "Friday";
-"DO_NOT_DISTURB_CYCLE_SATURDAY" = "Saturday";
-"DO_NOT_DISTURB_CYCLE_SUNDAY" = "Sunday";
-"DO_NOT_DISTURB_START" = "Start Time";
-"DO_NOT_DISTURB_END" = "End Time";
-
 "GENERA_TITLE" = "General";
 
 "CONFIG_INVALID" = "Notification Configuration Error";
@@ -76,9 +61,11 @@
 "PROJECT_PAGE" = "Project";
 "SETTING_DROP_RECORD" = "Clear All Record";
 "SETTING_RECORD_NUMBER" = "Record Number: %D";
-"SETTING_OPEN_DB_FILE" = "Open DB folder";
-"SETTING_OPEN_SCRIPT_FILE" = "Open Script folder";
-"SETTING_OPEN_LOG_FILE" = "Open Log folder";
+"DATABASE_FOLDER" = "Database Folder";
+"SCRIPT_FOLDER" = "Scripts Folder";
+"LOG_FOLDER" = "Logs Folder";
+"OPEN_FOLDER" = "Open";
+"OPEN_FOLDER_LABEL" = "Open %@";
 
 "EXPORT_CONFIG" = "Export Config";
 "IMPORT_CONFIG" = "Import Config";
@@ -107,20 +94,12 @@
 
 "CONFIGURATION_MANAGEMENT" = "Configuration Management";
 
-"WEBHOOK_TITLE" = "Webhook";
-"WEBHOOK_ENABLE" = "Enable Webhook";
 "WEBHOOK_URL" = "URL";
 "WEBHOOK_URL_PLACEHOLDER" = "https://your-webhook-endpoint.com/api/events";
 "WEBHOOK_TIMEOUT" = "Timeout";
 "WEBHOOK_TIMEOUT_UNIT" = "seconds";
 "WEBHOOK_SYSTEM_INFO" = "System Info";
 "WEBHOOK_INCLUDE_SYSTEM_INFO" = "Include system information in payload";
-"WEBHOOK_EVENTS" = "Trigger Events";
-"WEBHOOK_TEST" = "Send Test Webhook";
-"WEBHOOK_TEST_SUCCESS_TITLE" = "Webhook Test Successful";
-"WEBHOOK_TEST_SUCCESS_MESSAGE" = "Webhook sent successfully";
-"WEBHOOK_TEST_FAILED_TITLE" = "Webhook Test Failed";
-"WEBHOOK_TEST_FAILED_MESSAGE" = "Failed to send webhook";
 
 "EVENT_PANEL_TITLE" = "Events";
 "EVENT_RECORDING" = "Event Recording";
